@@ -1,9 +1,76 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harga Sampah · Bank Sampah Induk New Normal</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
-<header class="nav"><div class="wrap"><a class="brand" href="index.html"><img class="logo" src="./assets/logo.jpeg">Bank Sampah Induk New Normal</a><nav aria-label="Utama"><ul><li><a href="index.html">Beranda</a></li><li><a href="tentang-kami.html">Tentang Kami</a></li><li><a href="kegiatan.html">Kegiatan</a></li><li><a href="capaian.html">Capaian</a></li><li><a href="harga-sampah.html" aria-current=page>Harga Sampah</a></li><li><a href="penjualan.html">Penjualan Barang</a></li><li><a href="tips-pengolahan.html">Tips Pengolahan</a></li></ul></nav><a class="btn s" href="masuk.html" style="padding:9px 18px;font-size:.85rem">Masuk</a></div></header>
-<main><section><div class="wrap"><h1>Harga Sampah</h1><p>Daftar harga sampah nasabah Bank Sampah Induk New Normal. Periode: <b data-isi="periode">[Bulan Tahun]</b>.</p>
-<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0"><input type="search" id="cari" placeholder="Cari jenis sampah, mis. aqua, karton, tembaga…" aria-label="Cari jenis sampah" style="max-width:380px"><div data-pemilik-bar hidden style="display:none;gap:8px;align-items:center;flex-wrap:wrap"><input id="periode" placeholder="Periode, mis. Desember 2026" aria-label="Periode harga" maxlength="60" style="max-width:220px"><button class="btn" id="simpan-harga">Simpan harga</button></div></div>
-<div class="err" role="alert" hidden></div><div class="ok" role="status" hidden></div>
-<div style="overflow-x:auto"><table data-daftar="harga"><tr><th>No</th><th>Jenis sampah</th><th>Deskripsi</th><th>Satuan</th><th>Harga nasabah</th><th>Keterangan</th></tr><tr><td colspan="6">Memuat daftar harga…</td></tr></table></div>
-<h3 class="mt" style="margin-top:24px">Keterangan</h3><ol class="list" data-isi="catatan"></ol></div></section></main>
-<footer><div class="wrap"><div><b>Bank Sampah Induk New Normal</b>Kontak untuk kerja sama</div><div>WhatsApp: [NOMOR WA]<br>Email: [EMAIL]</div><div>Alamat: [ALAMAT BANK SAMPAH]<br>Instagram: [AKUN INSTAGRAM]</div></div></footer><script src="js/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Harga Sampah · Bank Sampah Induk New Normal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap"><a class="brand" href="index.html"><img class="logo" src="./assets/logo.jpeg" alt="" width="32" height="32">Bank Sampah Induk New Normal</a>
+        <nav aria-label="Utama">
+          <ul>
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="tentang-kami.html">Tentang Kami</a></li>
+            <li><a href="kegiatan.html">Kegiatan</a></li>
+            <li><a href="capaian.html">Capaian</a></li>
+            <li><a href="harga-sampah.html" aria-current="page">Harga Sampah</a></li>
+            <li><a href="kerja-sama.html">Kerja Sama</a></li>
+            <li><a href="penjualan.html">Penjualan Barang</a></li>
+            <li><a href="tips-pengolahan.html">Tips Pengolahan</a></li>
+          </ul>
+        </nav><a class="btn s" href="masuk.html" style="padding:9px 18px;font-size:.85rem">Masuk</a>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="wrap">
+          <h1>Harga Sampah</h1>
+          <p>Daftar harga sampah nasabah Bank Sampah Induk New Normal. Periode: <b data-isi="periode">[Bulan Tahun]</b>. Pilih bulan lain untuk melihat harga sebelumnya.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0">
+            <input type="search" id="cari" placeholder="Cari jenis sampah, mis. aqua, karton, tembaga…" aria-label="Cari jenis sampah" style="max-width:380px">
+            <div class="periode-picker" style="display:flex;gap:8px;align-items:center">
+              <label for="pilih-bulan" style="font-size:.85rem;font-weight:600;color:var(--gd);white-space:nowrap">Periode:</label>
+              <select id="pilih-bulan" aria-label="Pilih bulan dan tahun" style="width:auto;min-width:170px"></select>
+            </div>
+            <div data-pemilik-bar hidden style="display:none;gap:8px;align-items:center;flex-wrap:wrap">
+              <button class="btn" id="simpan-harga">Simpan harga</button>
+              <input type="month" id="bulan-baru" aria-label="Bulan baru" style="width:auto">
+              <button class="btn o" id="buat-bulan" type="button">Buat bulan baru</button>
+              <button class="btn o" id="hapus-bulan" type="button">Hapus bulan ini</button>
+            </div>
+          </div>
+          <div class="err" role="alert" hidden></div>
+          <div class="ok" role="status" hidden></div>
+          <div style="overflow-x:auto">
+            <table data-daftar="harga">
+              <tr>
+                <th>No</th>
+                <th>Jenis sampah</th>
+                <th>Deskripsi</th>
+                <th>Satuan</th>
+                <th>Harga nasabah</th>
+                <th>Keterangan</th>
+              </tr>
+              <tr>
+                <td colspan="6">Memuat daftar harga…</td>
+              </tr>
+            </table>
+          </div>
+          <h3 class="mt" style="margin-top:24px">Keterangan</h3>
+          <ol class="list" data-isi="catatan"></ol>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div><b>Bank Sampah Induk New Normal</b>Kontak untuk kerja sama</div>
+        <div>WhatsApp: [NOMOR WA]<br>Email: [EMAIL]</div>
+        <div>Alamat: [ALAMAT BANK SAMPAH]<br>Instagram: [AKUN INSTAGRAM]</div>
+      </div>
+    </footer>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>

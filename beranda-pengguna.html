@@ -9,19 +9,19 @@
   </head>
   <body>
     <header class="nav">
-      <div class="wrap"><a class="brand" href="beranda-pengguna.html"><img class="logo" src="./assets/logo.jpeg">Bank Sampah Induk New Normal</a>
+      <div class="wrap"><a class="brand" href="index.html"><img class="logo" src="./assets/logo.jpeg" alt="" width="32" height="32">Bank Sampah Induk New Normal</a>
         <nav aria-label="Utama">
           <ul>
-            <li><a href="beranda-pengguna.html" aria-current=page>Beranda</a></li>
+            <li><a href="index.html" aria-current="page">Beranda</a></li>
             <li><a href="tentang-kami.html">Tentang Kami</a></li>
             <li><a href="kegiatan.html">Kegiatan</a></li>
             <li><a href="capaian.html">Capaian</a></li>
             <li><a href="harga-sampah.html">Harga Sampah</a></li>
+            <li><a href="kerja-sama.html">Kerja Sama</a></li>
             <li><a href="penjualan.html">Penjualan Barang</a></li>
             <li><a href="tips-pengolahan.html">Tips Pengolahan</a></li>
           </ul>
-        </nav>
-        <div class="user"><span class="badge">Pengguna</span><a class="btn o" href="index.html">Keluar</a></div>
+        </nav><a class="btn s" href="masuk.html" style="padding:9px 18px;font-size:.85rem">Masuk</a>
       </div>
     </header>
     <main>
@@ -31,7 +31,7 @@
           <p>Terima kasih sudah ikut menjaga lingkungan.</p>
           <div class="card" style="margin:16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:24px">
             <div><span>Total sampah yang sudah kamu kumpulkan</span><b data-isi="total" style="display:block;font-size:2.8rem;color:var(--gd)">[000] kg</b><small data-isi="bulan_ini">Bulan ini: [00] kg</small><br><small data-isi="uang_total">Uang diterima: Rp 0</small></div>
-            <div><a class="btn" href="#ajukan-setoran">Ajukan setoran</a></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#ajukan-setoran">Ajukan setoran</a><a class="btn o" href="#pengaturan-akun">Pengaturan Akun</a></div>
           </div>
           <div class="g4">
             <div class="card stat"><span>Plastik</span><b data-isi="plastik">[00] kg</b></div>
@@ -82,7 +82,7 @@
                     </select><input name="ket_kaca" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (kaca)"></div>
                 </div>
                 <div class="rinci">
-                  <div class="rowkg"></div>
+                  <div class="rowkg"><label><input type="checkbox" name="jenis" value="organik"> Organik</label><input type="number" name="berat_organik" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Organik (kg)" disabled><span>kg</span></div>
                   <div class="sub" hidden><input name="isi_organik" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (organik)"><select name="kondisi_organik" aria-label="Terpilah atau tercampur (organik)">
                       <option value="">Terpilah atau tercampur?</option>
                       <option value="terpilah">Terpilah (sejenis &amp; bersih)</option>
@@ -125,34 +125,76 @@
       </section>
       <section>
         <div class="wrap">
-          <h3>Riwayat setoran</h3>
-          <table data-daftar="riwayat">
-            <tr>
-              <th>Tanggal</th>
-              <th>Jenis sampah</th>
-              <th>Berat</th>
-              <th>Status</th>
-              <th>Uang diterima</th>
-            </tr>
-            <tr>
-              <td>[tanggal]</td>
-              <td>Plastik</td>
-              <td>[00] kg</td>
-              <td><span class="badge">Selesai</span></td>
-            </tr>
-            <tr>
-              <td>[tanggal]</td>
-              <td>Kertas</td>
-              <td>[00] kg</td>
-              <td><span class="badge">Selesai</span></td>
-            </tr>
-            <tr>
-              <td>[tanggal]</td>
-              <td>Logam</td>
-              <td>[00] kg</td>
-              <td><span class="badge">Selesai</span></td>
-            </tr>
-          </table>
+          <h3>Riwayat Nasabah</h3>
+          <div style="overflow-x:auto">
+            <table data-daftar="riwayat">
+              <tr>
+                <th>Nomor</th>
+                <th>Tanggal</th>
+                <th>Jumlah Satuan</th>
+                <th>Jenis Sampah</th>
+                <th class="num">Mutasi Debit (Rupiah)</th>
+                <th class="num">Mutasi Kredit (Rupiah)</th>
+                <th class="num">Saldo (Rupiah)</th>
+              </tr>
+              <tr>
+                <td>1</td>
+                <td>[tanggal]</td>
+                <td>[00] kg</td>
+                <td>Plastik</td>
+                <td class="num">Rp 0</td>
+                <td class="num">[Rp 0]</td>
+                <td class="num">[Rp 0]</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>[tanggal]</td>
+                <td>[00] kg</td>
+                <td>Kertas</td>
+                <td class="num">Rp 0</td>
+                <td class="num">[Rp 0]</td>
+                <td class="num">[Rp 0]</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>[tanggal]</td>
+                <td>[00] kg</td>
+                <td>Logam</td>
+                <td class="num">Rp 0</td>
+                <td class="num">[Rp 0]</td>
+                <td class="num">[Rp 0]</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="tint" id="pengaturan-akun">
+        <div class="wrap">
+          <form class="card" id="form-profil" style="padding:24px" novalidate>
+            <h2 style="font-size:1.3rem">Pengaturan Akun</h2>
+            <p>Perbarui data profil, alamat penjemputan, atau kata sandi akunmu.</p>
+            <div class="g2" style="gap:16px;margin-top:12px">
+              <div><label>Nama lengkap / nama lembaga</label><input name="nama" required maxlength="150" autocomplete="name"></div>
+              <div data-kelompok hidden><label>Nama penanggung jawab</label><input name="penanggung_jawab" maxlength="150"></div>
+              <div><label>Nomor WhatsApp</label><input type="tel" name="wa" required autocomplete="tel"></div>
+              <div><label>Email</label><input type="email" name="email" maxlength="254" autocomplete="email"></div>
+            </div>
+            <label>Alamat lengkap</label><input name="alamat" required maxlength="300" autocomplete="street-address">
+            <div class="g2" style="gap:16px">
+              <div><label>Kelurahan / Kecamatan</label><input name="kelurahan_kecamatan" maxlength="150"></div>
+              <div><label>Kota</label><input name="kota" required maxlength="100" autocomplete="address-level2"></div>
+            </div>
+            <label>Patokan lokasi</label><input name="patokan" maxlength="200">
+            <h3 style="margin:20px 0 4px">Ganti kata sandi (opsional)</h3>
+            <div class="g3" style="gap:16px">
+              <div><label>Kata sandi saat ini</label><input type="password" name="kata_sandi_lama" maxlength="200" autocomplete="current-password"></div>
+              <div><label>Kata sandi baru</label><input type="password" name="kata_sandi_baru" minlength="8" maxlength="200" placeholder="Minimal 8 karakter" autocomplete="new-password"></div>
+              <div><label>Ulangi kata sandi baru</label><input type="password" name="ulangi_kata_sandi" minlength="8" maxlength="200" autocomplete="new-password"></div>
+            </div>
+            <div class="err" role="alert" hidden></div>
+            <div class="ok" role="status" hidden></div>
+            <button class="btn" style="margin-top:16px">Simpan Perubahan</button>
+          </form>
         </div>
       </section>
     </main>

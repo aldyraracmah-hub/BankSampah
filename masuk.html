@@ -1,13 +1,91 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk atau daftar · Bank Sampah Induk New Normal</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
-<header class="nav"><div class="wrap"><a class="brand" href="index.html"><img class="logo" src="./assets/logo.jpeg">Bank Sampah Induk New Normal</a><nav aria-label="Utama"><ul><li><a href="index.html">Beranda</a></li><li><a href="tentang-kami.html">Tentang Kami</a></li><li><a href="kegiatan.html">Kegiatan</a></li><li><a href="capaian.html">Capaian</a></li><li><a href="harga-sampah.html">Harga Sampah</a></li><li><a href="penjualan.html">Penjualan Barang</a></li><li><a href="tips-pengolahan.html">Tips Pengolahan</a></li></ul></nav><a class="btn s" href="masuk.html" style="padding:9px 18px;font-size:.85rem">Masuk</a></div></header>
-<main><section class="tint"><div class="wrap g2" style="grid-template-columns:1fr 1.5fr;align-items:start"><div><h2>Masuk atau daftar</h2><p>Satu halaman untuk semua. Setelah masuk, sistem mengenali peran akunmu dan menampilkan beranda yang sesuai.</p><div class="card mt"><h3>Pengguna (individu atau kelompok)</h3><p>Mendaftar sendiri lewat formulir. Alamat dan nomor WhatsApp dipakai untuk penjemputan dan konfirmasi setoran.</p></div><div class="warn"><b>Akun pemilik tidak bisa didaftarkan.</b> Hanya ada satu akun pemilik yang sudah ditetapkan sistem. Formulir daftar selalu membuat akun Pengguna, dan peran tidak bisa dipilih dari browser.</div></div><div class="card"><div class="tabs" role="tablist"><button class="btn" id="t1" role="tab" type="button">Daftar</button><button class="btn o" id="t2" role="tab" type="button">Masuk</button></div>
-<form id="daftar" action="beranda-pengguna.html" method="post"><h3 style="margin-top:20px">Daftar sebagai</h3><div class="tabs"><label class="opt"><input type="radio" name="jenis" value="individu" checked> Individu<br>Rumah tangga / perorangan</label><label class="opt"><input type="radio" name="jenis" value="kelompok"> Kelompok<br>Sekolah, kantor, komunitas</label></div>
-<div class="g2"><div><label>Nama lengkap / nama lembaga</label><input name="nama" placeholder="Contoh: SMA Negeri ..." required maxlength="150" autocomplete="name"></div><div><label>Nama penanggung jawab (untuk kelompok)</label><input name="penanggung_jawab" placeholder="Nama PIC" maxlength="150"></div><div><label>Nomor WhatsApp</label><input type="tel" name="wa" placeholder="08xxxxxxxxxx" required autocomplete="tel"></div><div><label>Email</label><input type="email" name="email" placeholder="nama@email.com" maxlength="254" autocomplete="email"></div></div>
-<label>Alamat lengkap</label><input name="alamat" placeholder="Jalan, nomor, RT/RW" required maxlength="300" autocomplete="street-address"><div class="g2"><div><label>Kelurahan / Kecamatan</label><input name="kelurahan_kecamatan" maxlength="150"></div><div><label>Kota</label><input name="kota" required maxlength="100" autocomplete="address-level2"></div></div>
-<label>Patokan lokasi (untuk penjemputan)</label><input name="patokan" placeholder="Dekat ..." maxlength="200"><label>Jenis sampah yang biasa disetor</label><div class="chk"><label><input type="checkbox" name="jenis_sampah" value="plastik"> Plastik</label><label><input type="checkbox" name="jenis_sampah" value="kertas"> Kertas</label><label><input type="checkbox" name="jenis_sampah" value="logam"> Logam</label><label><input type="checkbox" name="jenis_sampah" value="kaca"> Kaca</label></div>
-<div class="g2"><div><label>Perkiraan volume per bulan</label><select name="perkiraan_volume"><option value="">Pilih perkiraan (kg)</option><option value="kurang-10">Kurang dari 10 kg</option><option value="10-50">10 – 50 kg</option><option value="51-100">51 – 100 kg</option><option value="lebih-100">Lebih dari 100 kg</option></select></div><div><label>Cara setor</label><select name="cara_setor"><option value="keduanya">Antar sendiri / minta dijemput</option><option value="antar">Antar sendiri</option><option value="dijemput">Minta dijemput</option></select></div><div><label>Kata sandi</label><input type="password" name="kata_sandi" placeholder="Minimal 8 karakter" required minlength="8" maxlength="200" autocomplete="new-password"></div><div><label>Ulangi kata sandi</label><input type="password" name="ulangi_kata_sandi" required minlength="8" maxlength="200" autocomplete="new-password"></div></div>
-<div class="err" role="alert" hidden></div><button class="btn" style="width:100%;margin-top:20px">Buat Akun</button></form>
-<form id="masuk" action="beranda-pengguna.html" method="post" hidden><label>Nomor WhatsApp atau email</label><input name="identitas" required maxlength="254" autocomplete="username"><label>Kata sandi</label><input type="password" name="kata_sandi" required maxlength="200" autocomplete="current-password"><div class="err" role="alert" hidden></div><button class="btn" style="width:100%;margin-top:20px">Masuk</button></form>
-</div></div></section></main>
-<footer><div class="wrap"><div><b>Bank Sampah Induk New Normal</b>Kontak untuk kerja sama</div><div>WhatsApp: [NOMOR WA]<br>Email: [EMAIL]</div><div>Alamat: [ALAMAT BANK SAMPAH]<br>Instagram: [AKUN INSTAGRAM]</div></div></footer><script src="js/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Masuk atau daftar · Bank Sampah Induk New Normal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap"><a class="brand" href="index.html"><img class="logo" src="./assets/logo.jpeg" alt="" width="32" height="32">Bank Sampah Induk New Normal</a>
+        <nav aria-label="Utama">
+          <ul>
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="tentang-kami.html">Tentang Kami</a></li>
+            <li><a href="kegiatan.html">Kegiatan</a></li>
+            <li><a href="capaian.html">Capaian</a></li>
+            <li><a href="harga-sampah.html">Harga Sampah</a></li>
+            <li><a href="kerja-sama.html">Kerja Sama</a></li>
+            <li><a href="penjualan.html">Penjualan Barang</a></li>
+            <li><a href="tips-pengolahan.html">Tips Pengolahan</a></li>
+          </ul>
+        </nav><a class="btn s" href="masuk.html" style="padding:9px 18px;font-size:.85rem">Masuk</a>
+      </div>
+    </header>
+    <main>
+      <section class="tint">
+        <div class="wrap g2" style="grid-template-columns:1fr 1.5fr;align-items:start">
+          <div>
+            <h2>Masuk atau daftar</h2>
+            <p>Satu halaman untuk semua. Setelah masuk, sistem mengenali peran akunmu dan menampilkan beranda yang sesuai.</p>
+            <div class="card mt">
+              <h3>Pengguna (individu atau kelompok)</h3>
+              <p>Mendaftar sendiri lewat formulir. Alamat dan nomor WhatsApp dipakai untuk penjemputan dan konfirmasi setoran.</p>
+            </div>
+            <div class="warn"><b>Akun pemilik tidak bisa didaftarkan.</b> Hanya ada satu akun pemilik yang sudah ditetapkan sistem. Formulir daftar selalu membuat akun Pengguna, dan peran tidak bisa dipilih dari browser.</div>
+          </div>
+          <div class="card">
+            <div class="tabs" role="tablist"><button class="btn" id="t1" role="tab" type="button">Daftar</button><button class="btn o" id="t2" role="tab" type="button">Masuk</button></div>
+            <form id="daftar" action="beranda-pengguna.html" method="post">
+              <h3 style="margin-top:20px">Daftar sebagai</h3>
+              <div class="tabs"><label class="opt"><input type="radio" name="jenis" value="individu" checked> Individu<br>Rumah tangga / perorangan</label><label class="opt"><input type="radio" name="jenis" value="kelompok"> Kelompok<br>Sekolah, kantor, komunitas</label></div>
+              <div class="g2">
+                <div><label>Nama lengkap / nama lembaga</label><input name="nama" placeholder="Contoh: SMA Negeri ..." required maxlength="150" autocomplete="name"></div>
+                <div><label>Nama penanggung jawab (untuk kelompok)</label><input name="penanggung_jawab" placeholder="Nama PIC" maxlength="150"></div>
+                <div><label>Nomor WhatsApp</label><input type="tel" name="wa" placeholder="08xxxxxxxxxx" required autocomplete="tel"></div>
+                <div><label>Email</label><input type="email" name="email" placeholder="nama@email.com" maxlength="254" autocomplete="email"></div>
+              </div>
+              <label>Alamat lengkap</label><input name="alamat" placeholder="Jalan, nomor, RT/RW" required maxlength="300" autocomplete="street-address">
+              <div class="g2">
+                <div><label>Kelurahan / Kecamatan</label><input name="kelurahan_kecamatan" maxlength="150"></div>
+                <div><label>Kota</label><input name="kota" required maxlength="100" autocomplete="address-level2"></div>
+              </div>
+              <label>Patokan lokasi (untuk penjemputan)</label><input name="patokan" placeholder="Dekat ..." maxlength="200"><label>Jenis sampah yang biasa disetor</label>
+              <div class="chk"><label><input type="checkbox" name="jenis_sampah" value="plastik"> Plastik</label><label><input type="checkbox" name="jenis_sampah" value="kertas"> Kertas</label><label><input type="checkbox" name="jenis_sampah" value="logam"> Logam</label><label><input type="checkbox" name="jenis_sampah" value="kaca"> Kaca</label></div>
+              <div class="g2">
+                <div><label>Perkiraan volume per bulan</label><select name="perkiraan_volume">
+                    <option value="">Pilih perkiraan (kg)</option>
+                    <option value="kurang-10">Kurang dari 10 kg</option>
+                    <option value="10-50">10 – 50 kg</option>
+                    <option value="51-100">51 – 100 kg</option>
+                    <option value="lebih-100">Lebih dari 100 kg</option>
+                  </select></div>
+                <div><label>Cara setor</label><select name="cara_setor">
+                    <option value="keduanya">Antar sendiri / minta dijemput</option>
+                    <option value="antar">Antar sendiri</option>
+                    <option value="dijemput">Minta dijemput</option>
+                  </select></div>
+                <div><label>Kata sandi</label><input type="password" name="kata_sandi" placeholder="Minimal 8 karakter" required minlength="8" maxlength="200" autocomplete="new-password"></div>
+                <div><label>Ulangi kata sandi</label><input type="password" name="ulangi_kata_sandi" required minlength="8" maxlength="200" autocomplete="new-password"></div>
+              </div>
+              <div class="err" role="alert" hidden></div><button class="btn" style="width:100%;margin-top:20px">Buat Akun</button>
+            </form>
+            <form id="masuk" action="beranda-pengguna.html" method="post" hidden><label>Nomor WhatsApp atau email</label><input name="identitas" required maxlength="254" autocomplete="username"><label>Kata sandi</label><input type="password" name="kata_sandi" required maxlength="200" autocomplete="current-password">
+              <div class="err" role="alert" hidden></div><button class="btn" style="width:100%;margin-top:20px">Masuk</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div><b>Bank Sampah Induk New Normal</b>Kontak untuk kerja sama</div>
+        <div>WhatsApp: [NOMOR WA]<br>Email: [EMAIL]</div>
+        <div>Alamat: [ALAMAT BANK SAMPAH]<br>Instagram: [AKUN INSTAGRAM]</div>
+      </div>
+    </footer>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>

@@ -36,6 +36,7 @@ app.use((_req, res, next) => {
 // ── Aset statis (struktur berkas asli tetap: HTML di akar, css/, js/) ───
 app.use('/css', express.static(path.join(config.akar, 'css')));
 app.use('/js', express.static(path.join(config.akar, 'js')));
+app.use('/assets', express.static(path.join(config.akar, 'assets')));
 app.use('/uploads/privat', (_req, res) => res.status(404).end()); // foto setoran hanya lewat /api/setoran/:id/foto
 app.use('/uploads', express.static(config.uploadDir, { index: false, dotfiles: 'deny', maxAge: '7d', redirect: false }));
 
@@ -51,6 +52,7 @@ const PERAN_HALAMAN = {
   'kelola-tips.html': 'pemilik',
   'kelola-kegiatan.html': 'pemilik',
   'kelola-produk.html': 'pemilik',
+  'kelola-mitra.html': 'pemilik',
   'edit-tentang.html': 'pemilik',
   'beranda-pengguna.html': 'pengguna',
 };
@@ -89,6 +91,7 @@ app.use('/api', require('./routes/publik'));
 app.use('/api', require('./routes/pengguna'));
 app.use('/api', require('./routes/pemilik'));
 app.use('/api', require('./routes/bisnis'));
+app.use('/api', require('./routes/mitra'));
 app.use('/api', (_req, res) => res.status(404).json({ galat: 'Endpoint tidak ditemukan.' }));
 
 app.use((_req, res) => res.status(404).type('text').send('Halaman tidak ditemukan.'));

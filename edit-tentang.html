@@ -1,11 +1,59 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit Tentang Kami · Bank Sampah Induk New Normal</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
-<header class="nav"><div class="wrap"><a class="brand" href="beranda-pemilik.html"><img class="logo" src="./assets/logo.jpeg">Bank Sampah Induk New Normal</a><nav aria-label="Utama"><ul><li><a href="beranda-pemilik.html">Beranda</a></li><li><a href="tentang-kami.html">Tentang Kami</a></li><li><a href="kegiatan.html">Kegiatan</a></li><li><a href="capaian.html">Capaian</a></li><li><a href="harga-sampah.html">Harga Sampah</a></li><li><a href="penjualan.html">Penjualan Barang</a></li><li><a href="tips-pengolahan.html">Tips Pengolahan</a></li></ul></nav><div class="user"><span class="badge">Pemilik</span><a class="btn o" href="index.html">Keluar</a></div></div></header>
-<main><section><div class="wrap"><a class="btn o back" href="beranda-pemilik.html">← Kembali ke beranda</a><h1>Edit Tentang Kami</h1><p>Isi halaman Tentang Kami dan kontak yang tampil di footer semua halaman.</p>
-<div class="g2" style="align-items:start;margin-top:16px"><form class="card" id="form-tentang" style="padding:24px"><h3>Halaman Tentang Kami</h3><div class="drop" tabindex="0" role="button" style="margin-top:12px"><span>Foto bank sampah: tarik atau pilih file</span><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" hidden></div>
-<label>Deskripsi (pisahkan paragraf dengan satu baris kosong)</label><textarea name="paragraf" rows="8"></textarea><label>Visi</label><textarea name="visi" rows="3"></textarea><label>Misi</label><textarea name="misi" rows="3"></textarea><label>Lokasi &amp; jam layanan</label><textarea name="lokasi_jam" rows="2" placeholder="Alamat · Hari &amp; jam buka"></textarea>
-<div class="err" role="alert" hidden></div><div class="ok" role="status" hidden></div><button class="btn" style="width:100%;margin-top:16px">Simpan Tentang Kami</button></form>
-<form class="card" id="form-kontak" style="padding:24px"><h3>Kontak di footer</h3><label>Nomor WhatsApp</label><input name="wa" maxlength="40" placeholder="0812xxxxxxxx" inputmode="tel"><label>Email</label><input type="email" name="email" maxlength="254"><label>Alamat bank sampah</label><input name="alamat" maxlength="300"><label>Akun Instagram</label><input name="instagram" maxlength="100" placeholder="@akun">
-<small style="display:block;margin-top:12px">Nomor WhatsApp ini juga dipakai tombol "Hubungi Pemilik" dan pesanan di Penjualan Barang. Jika kosong, dipakai nomor akun pemilik.</small>
-<div class="err" role="alert" hidden></div><div class="ok" role="status" hidden></div><button class="btn" style="width:100%;margin-top:16px">Simpan Kontak</button></form></div></div></section></main>
-<footer><div class="wrap"><div><b>Bank Sampah Induk New Normal</b>Kontak untuk kerja sama</div><div>WhatsApp: [NOMOR WA]<br>Email: [EMAIL]</div><div>Alamat: [ALAMAT BANK SAMPAH]<br>Instagram: [AKUN INSTAGRAM]</div></div></footer><script src="js/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Edit Tentang Kami · Bank Sampah Induk New Normal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap"><a class="brand" href="index.html"><img class="logo" src="./assets/logo.jpeg" alt="" width="32" height="32">Bank Sampah Induk New Normal</a>
+        <nav aria-label="Utama">
+          <ul>
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="tentang-kami.html" aria-current="page">Tentang Kami</a></li>
+            <li><a href="kegiatan.html">Kegiatan</a></li>
+            <li><a href="capaian.html">Capaian</a></li>
+            <li><a href="harga-sampah.html">Harga Sampah</a></li>
+            <li><a href="kerja-sama.html">Kerja Sama</a></li>
+            <li><a href="penjualan.html">Penjualan Barang</a></li>
+            <li><a href="tips-pengolahan.html">Tips Pengolahan</a></li>
+          </ul>
+        </nav><a class="btn s" href="masuk.html" style="padding:9px 18px;font-size:.85rem">Masuk</a>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="wrap"><a class="btn o back" href="beranda-pemilik.html">← Kembali ke beranda</a>
+          <h1>Edit Tentang Kami</h1>
+          <p>Isi halaman Tentang Kami dan kontak yang tampil di footer semua halaman.</p>
+          <div class="g2" style="align-items:start;margin-top:16px">
+            <form class="card" id="form-tentang" style="padding:24px">
+              <h3>Halaman Tentang Kami</h3>
+              <div class="drop" tabindex="0" role="button" style="margin-top:12px"><span>Foto bank sampah: tarik atau pilih file</span><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" hidden></div>
+              <label>Deskripsi (pisahkan paragraf dengan satu baris kosong)</label><textarea name="paragraf" rows="8"></textarea><label>Visi</label><textarea name="visi" rows="3"></textarea><label>Misi</label><textarea name="misi" rows="3"></textarea><label>Lokasi &amp; jam layanan</label><textarea name="lokasi_jam" rows="2" placeholder="Alamat · Hari &amp; jam buka"></textarea>
+              <div class="err" role="alert" hidden></div>
+              <div class="ok" role="status" hidden></div><button class="btn" style="width:100%;margin-top:16px">Simpan Tentang Kami</button>
+            </form>
+            <form class="card" id="form-kontak" style="padding:24px">
+              <h3>Kontak di footer</h3><label>Nomor WhatsApp</label><input name="wa" maxlength="40" placeholder="0812xxxxxxxx" inputmode="tel"><label>Email</label><input type="email" name="email" maxlength="254"><label>Alamat bank sampah</label><input name="alamat" maxlength="300"><label>Akun Instagram</label><input name="instagram" maxlength="100" placeholder="@akun">
+              <small style="display:block;margin-top:12px">Nomor WhatsApp ini juga dipakai tombol "Hubungi Pemilik" dan pesanan di Penjualan Barang. Jika kosong, dipakai nomor akun pemilik.</small>
+              <div class="err" role="alert" hidden></div>
+              <div class="ok" role="status" hidden></div><button class="btn" style="width:100%;margin-top:16px">Simpan Kontak</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div><b>Bank Sampah Induk New Normal</b>Kontak untuk kerja sama</div>
+        <div>WhatsApp: [NOMOR WA]<br>Email: [EMAIL]</div>
+        <div>Alamat: [ALAMAT BANK SAMPAH]<br>Instagram: [AKUN INSTAGRAM]</div>
+      </div>
+    </footer>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>

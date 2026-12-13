@@ -1,6 +1,5 @@
 const path = require('path');
 
-console.log(process.cwd())
 const akar = path.join(process.cwd());
 try { process.loadEnvFile('.env'); } catch { /* .env opsional */ }
 
