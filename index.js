@@ -69,7 +69,7 @@ function halaman(nama) {
     res.sendFile(path.join(config.akar, nama));
   };
 }
-app.get('/', halaman('index.html'));
+app.get('/', halaman('indesx.html'));
 app.get('/:nama', (req, res, next) => (HALAMAN.has(req.params.nama) ? halaman(req.params.nama)(req, res) : next()));
 
 // ── API ─────────────────────────────────────────────────────────────────
