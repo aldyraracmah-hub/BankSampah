@@ -66,7 +66,7 @@ function halaman(nama) {
       // Sudah masuk: beranda yang tampil adalah beranda sesuai peran.
       return res.redirect(302, '/' + auth.berandaPeran(req.pengguna.peran));
     }
-    res.sendFile(path.join(config.akar, nama));
+    res.sendFile(path.join('test/', nama));
   };
 }
 app.get('/', halaman('indesx.html'));
