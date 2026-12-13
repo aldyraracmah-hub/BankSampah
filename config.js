@@ -1,6 +1,7 @@
 const path = require('path');
 
-const akar = path.join(__dirname, '..');
+console.log(process.cwd())
+const akar = path.join(process.cwd());
 try { process.loadEnvFile('.env'); } catch { /* .env opsional */ }
 
 module.exports = {

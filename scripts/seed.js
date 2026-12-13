@@ -2,10 +2,10 @@
  *  npm run seed            -> akun pemilik (dari OWNER_* di .env) + Tips Pengolahan + Daftar Harga Sampah (PDF Nov 2026)
  *  npm run seed -- --demo  -> ditambah data contoh (pengguna, setoran, kegiatan, capaian) untuk mencoba semua halaman
  */
-const { pool, transaksi } = require('../server/db');
-const config = require('../server/config');
-const { hashKataSandi } = require('../server/auth');
-const { normalisasiWa } = require('../server/util');
+const { pool, transaksi } = require('../db');
+const config = require('../config');
+const { hashKataSandi } = require('../auth');
+const { normalisasiWa } = require('../util');
 
 const TIPS = [
   {
