@@ -1,11 +1,168 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beranda pengguna · Bank Sampah Induk New Normal</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
-<header class="nav"><div class="wrap"><a class="brand" href="beranda-pengguna.html"><span class="logo">LOGO</span>Bank Sampah Induk New Normal</a><nav aria-label="Utama"><ul><li><a href="beranda-pengguna.html" aria-current=page>Beranda</a></li><li><a href="tentang-kami.html">Tentang Kami</a></li><li><a href="kegiatan.html">Kegiatan</a></li><li><a href="capaian.html">Capaian</a></li><li><a href="harga-sampah.html">Harga Sampah</a></li><li><a href="penjualan.html">Penjualan Barang</a></li><li><a href="tips-pengolahan.html">Tips Pengolahan</a></li></ul></nav><div class="user"><span class="badge">Pengguna</span><a class="btn o" href="index.html">Keluar</a></div></div></header>
-<main><section class="tint"><div class="wrap"><h2>Halo, <span data-isi="nama">[Nama pengguna]</span></h2><p>Terima kasih sudah ikut menjaga lingkungan.</p><div class="card" style="margin:16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:24px"><div><span>Total sampah yang sudah kamu kumpulkan</span><b data-isi="total" style="display:block;font-size:2.8rem;color:var(--gd)">[000] kg</b><small data-isi="bulan_ini">Bulan ini: [00] kg</small><br><small data-isi="uang_total">Uang diterima: Rp 0</small></div><div><a class="btn" href="#ajukan-setoran">Ajukan setoran</a></div></div><div class="g4"><div class="card stat"><span>Plastik</span><b data-isi="plastik">[00] kg</b></div><div class="card stat"><span>Kertas</span><b data-isi="kertas">[00] kg</b></div><div class="card stat"><span>Logam</span><b data-isi="logam">[00] kg</b></div><div class="card stat"><span>Kaca</span><b data-isi="kaca">[00] kg</b></div></div></div></section>
-<section style="padding:0"><div class="wrap"><form class="card" id="ajukan-setoran" style="padding:24px" novalidate><h2 style="font-size:1.3rem">Ajukan setoran</h2><p>Semua diajukan sekaligus dalam satu formulir: jenis dan berat sampah, cara setor, jadwal, dan alamat.</p>
-<div class="g2" style="gap:32px;align-items:start;margin-top:12px"><div><h3 style="margin-bottom:8px">1. Jenis sampah dan perkiraan berat</h3><div class="rinci"><div class="rowkg"><label><input type="checkbox" name="jenis" value="plastik"> Plastik</label><input type="number" name="berat_plastik" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Plastik (kg)" disabled><span>kg</span></div><div class="sub" hidden><input name="isi_plastik" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (plastik)"><select name="kondisi_plastik" aria-label="Terpilah atau tercampur (plastik)"><option value="">Terpilah atau tercampur?</option><option value="terpilah">Terpilah (sejenis &amp; bersih)</option><option value="tercampur">Tercampur</option></select><input name="ket_plastik" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (plastik)"></div></div><div class="rinci"><div class="rowkg"><label><input type="checkbox" name="jenis" value="kertas"> Kertas</label><input type="number" name="berat_kertas" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Kertas (kg)" disabled><span>kg</span></div><div class="sub" hidden><input name="isi_kertas" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (kertas)"><select name="kondisi_kertas" aria-label="Terpilah atau tercampur (kertas)"><option value="">Terpilah atau tercampur?</option><option value="terpilah">Terpilah (sejenis &amp; bersih)</option><option value="tercampur">Tercampur</option></select><input name="ket_kertas" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (kertas)"></div></div><div class="rinci"><div class="rowkg"><label><input type="checkbox" name="jenis" value="logam"> Logam</label><input type="number" name="berat_logam" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Logam (kg)" disabled><span>kg</span></div><div class="sub" hidden><input name="isi_logam" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (logam)"><select name="kondisi_logam" aria-label="Terpilah atau tercampur (logam)"><option value="">Terpilah atau tercampur?</option><option value="terpilah">Terpilah (sejenis &amp; bersih)</option><option value="tercampur">Tercampur</option></select><input name="ket_logam" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (logam)"></div></div><div class="rinci"><div class="rowkg"><label><input type="checkbox" name="jenis" value="kaca"> Kaca</label><input type="number" name="berat_kaca" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Kaca (kg)" disabled><span>kg</span></div><div class="sub" hidden><input name="isi_kaca" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (kaca)"><select name="kondisi_kaca" aria-label="Terpilah atau tercampur (kaca)"><option value="">Terpilah atau tercampur?</option><option value="terpilah">Terpilah (sejenis &amp; bersih)</option><option value="tercampur">Tercampur</option></select><input name="ket_kaca" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (kaca)"></div></div><div class="rinci"><div class="rowkg"><label><input type="checkbox" name="jenis" value="organik"> Organik</label><input type="number" name="berat_organik" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Organik (kg)" disabled><span>kg</span></div><div class="sub" hidden><input name="isi_organik" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (organik)"><select name="kondisi_organik" aria-label="Terpilah atau tercampur (organik)"><option value="">Terpilah atau tercampur?</option><option value="terpilah">Terpilah (sejenis &amp; bersih)</option><option value="tercampur">Tercampur</option></select><input name="ket_organik" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (organik)"></div></div><div class="tot"><span>Total perkiraan</span><b data-isi="total_form">[00] kg</b></div><h3 style="margin:20px 0 8px">Foto sampah (opsional)</h3><div class="drop" tabindex="0" role="button"><span>Tarik foto ke sini atau pilih file</span><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" hidden></div></div>
-<div><h3 style="margin-bottom:8px">2. Cara setor</h3><div class="tabs"><label class="opt"><input type="radio" name="cara_setor" value="dijemput" checked> Dijemput</label><label class="opt"><input type="radio" name="cara_setor" value="antar"> Antar sendiri</label></div><div class="note" data-info-jemput hidden></div><h3 style="margin:20px 0 0">3. Jadwal</h3><div class="g2" style="gap:12px"><div><label>Tanggal</label><input type="date" name="tanggal" required></div><div><label>Jam</label><select name="jam" required><option value="">Pilih jam</option><option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="13:00">13:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option></select></div></div>
-<div data-alamat><h3 style="margin:20px 0 0">4. Alamat penjemputan</h3><label class="pil"><input type="checkbox" name="pakai_akun" checked> Pakai alamat dari akun</label><label>Alamat lengkap</label><input name="alamat" placeholder="[Alamat dari akun]" maxlength="300"><label>Patokan lokasi</label><input name="patokan" placeholder="Dekat ..." maxlength="200"><label>Nomor WhatsApp</label><input type="tel" name="wa" placeholder="[Nomor dari akun]"></div><label>Catatan untuk petugas</label><textarea rows="4" name="catatan" maxlength="500"></textarea></div></div>
-<div class="warn" id="info-setoran" hidden></div><div class="err" role="alert" hidden></div><div class="ok" role="status" hidden></div><button class="btn" style="width:100%;margin-top:20px">Ajukan Setoran</button></form></div></section>
-<section><div class="wrap"><h3>Riwayat setoran</h3><table data-daftar="riwayat"><tr><th>Tanggal</th><th>Jenis sampah</th><th>Berat</th><th>Status</th><th>Uang diterima</th></tr><tr><td>[tanggal]</td><td>Plastik</td><td>[00] kg</td><td><span class="badge">Selesai</span></td></tr><tr><td>[tanggal]</td><td>Kertas</td><td>[00] kg</td><td><span class="badge">Selesai</span></td></tr><tr><td>[tanggal]</td><td>Logam</td><td>[00] kg</td><td><span class="badge">Selesai</span></td></tr></table></div></section></main>
-<footer><div class="wrap"><div><b>Bank Sampah Induk New Normal</b>Kontak untuk kerja sama</div><div>WhatsApp: [NOMOR WA]<br>Email: [EMAIL]</div><div>Alamat: [ALAMAT BANK SAMPAH]<br>Instagram: [AKUN INSTAGRAM]</div></div></footer><script src="js/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Beranda pengguna · Bank Sampah Induk New Normal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap"><a class="brand" href="beranda-pengguna.html"><img class="logo" src="./assets/logo.jpeg">Bank Sampah Induk New Normal</a>
+        <nav aria-label="Utama">
+          <ul>
+            <li><a href="beranda-pengguna.html" aria-current=page>Beranda</a></li>
+            <li><a href="tentang-kami.html">Tentang Kami</a></li>
+            <li><a href="kegiatan.html">Kegiatan</a></li>
+            <li><a href="capaian.html">Capaian</a></li>
+            <li><a href="harga-sampah.html">Harga Sampah</a></li>
+            <li><a href="penjualan.html">Penjualan Barang</a></li>
+            <li><a href="tips-pengolahan.html">Tips Pengolahan</a></li>
+          </ul>
+        </nav>
+        <div class="user"><span class="badge">Pengguna</span><a class="btn o" href="index.html">Keluar</a></div>
+      </div>
+    </header>
+    <main>
+      <section class="tint">
+        <div class="wrap">
+          <h2>Halo, <span data-isi="nama">[Nama pengguna]</span></h2>
+          <p>Terima kasih sudah ikut menjaga lingkungan.</p>
+          <div class="card" style="margin:16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:24px">
+            <div><span>Total sampah yang sudah kamu kumpulkan</span><b data-isi="total" style="display:block;font-size:2.8rem;color:var(--gd)">[000] kg</b><small data-isi="bulan_ini">Bulan ini: [00] kg</small><br><small data-isi="uang_total">Uang diterima: Rp 0</small></div>
+            <div><a class="btn" href="#ajukan-setoran">Ajukan setoran</a></div>
+          </div>
+          <div class="g4">
+            <div class="card stat"><span>Plastik</span><b data-isi="plastik">[00] kg</b></div>
+            <div class="card stat"><span>Kertas</span><b data-isi="kertas">[00] kg</b></div>
+            <div class="card stat"><span>Logam</span><b data-isi="logam">[00] kg</b></div>
+            <div class="card stat"><span>Kaca</span><b data-isi="kaca">[00] kg</b></div>
+          </div>
+        </div>
+      </section>
+      <section style="padding:0">
+        <div class="wrap">
+          <form class="card" id="ajukan-setoran" style="padding:24px" novalidate>
+            <h2 style="font-size:1.3rem">Ajukan setoran</h2>
+            <p>Semua diajukan sekaligus dalam satu formulir: jenis dan berat sampah, cara setor, jadwal, dan alamat.</p>
+            <div class="g2" style="gap:32px;align-items:start;margin-top:12px">
+              <div>
+                <h3 style="margin-bottom:8px">1. Jenis sampah dan perkiraan berat</h3>
+                <div class="rinci">
+                  <div class="rowkg"><label><input type="checkbox" name="jenis" value="plastik"> Plastik</label><input type="number" name="berat_plastik" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Plastik (kg)" disabled><span>kg</span></div>
+                  <div class="sub" hidden><input name="isi_plastik" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (plastik)"><select name="kondisi_plastik" aria-label="Terpilah atau tercampur (plastik)">
+                      <option value="">Terpilah atau tercampur?</option>
+                      <option value="terpilah">Terpilah (sejenis &amp; bersih)</option>
+                      <option value="tercampur">Tercampur</option>
+                    </select><input name="ket_plastik" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (plastik)"></div>
+                </div>
+                <div class="rinci">
+                  <div class="rowkg"><label><input type="checkbox" name="jenis" value="kertas"> Kertas</label><input type="number" name="berat_kertas" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Kertas (kg)" disabled><span>kg</span></div>
+                  <div class="sub" hidden><input name="isi_kertas" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (kertas)"><select name="kondisi_kertas" aria-label="Terpilah atau tercampur (kertas)">
+                      <option value="">Terpilah atau tercampur?</option>
+                      <option value="terpilah">Terpilah (sejenis &amp; bersih)</option>
+                      <option value="tercampur">Tercampur</option>
+                    </select><input name="ket_kertas" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (kertas)"></div>
+                </div>
+                <div class="rinci">
+                  <div class="rowkg"><label><input type="checkbox" name="jenis" value="logam"> Logam</label><input type="number" name="berat_logam" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Logam (kg)" disabled><span>kg</span></div>
+                  <div class="sub" hidden><input name="isi_logam" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (logam)"><select name="kondisi_logam" aria-label="Terpilah atau tercampur (logam)">
+                      <option value="">Terpilah atau tercampur?</option>
+                      <option value="terpilah">Terpilah (sejenis &amp; bersih)</option>
+                      <option value="tercampur">Tercampur</option>
+                    </select><input name="ket_logam" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (logam)"></div>
+                </div>
+                <div class="rinci">
+                  <div class="rowkg"><label><input type="checkbox" name="jenis" value="kaca"> Kaca</label><input type="number" name="berat_kaca" min="0.01" max="10000" step="0.01" placeholder="0" inputmode="decimal" aria-label="Perkiraan berat Kaca (kg)" disabled><span>kg</span></div>
+                  <div class="sub" hidden><input name="isi_kaca" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (kaca)"><select name="kondisi_kaca" aria-label="Terpilah atau tercampur (kaca)">
+                      <option value="">Terpilah atau tercampur?</option>
+                      <option value="terpilah">Terpilah (sejenis &amp; bersih)</option>
+                      <option value="tercampur">Tercampur</option>
+                    </select><input name="ket_kaca" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (kaca)"></div>
+                </div>
+                <div class="rinci">
+                  <div class="rowkg"></div>
+                  <div class="sub" hidden><input name="isi_organik" placeholder="Apa isinya? Contoh: botol aqua" maxlength="100" aria-label="Apa isinya (organik)"><select name="kondisi_organik" aria-label="Terpilah atau tercampur (organik)">
+                      <option value="">Terpilah atau tercampur?</option>
+                      <option value="terpilah">Terpilah (sejenis &amp; bersih)</option>
+                      <option value="tercampur">Tercampur</option>
+                    </select><input name="ket_organik" placeholder="Keterangan, mis. masih ada tutup botol" maxlength="200" aria-label="Keterangan (organik)"></div>
+                </div>
+                <div class="tot"><span>Total perkiraan</span><b data-isi="total_form">[00] kg</b></div>
+                <h3 style="margin:20px 0 8px">Foto sampah (opsional)</h3>
+                <div class="drop" tabindex="0" role="button"><span>Tarik foto ke sini atau pilih file</span><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" hidden></div>
+              </div>
+              <div>
+                <h3 style="margin-bottom:8px">2. Cara setor</h3>
+                <div class="tabs"><label class="opt"><input type="radio" name="cara_setor" value="dijemput" checked> Dijemput</label><label class="opt"><input type="radio" name="cara_setor" value="antar"> Antar sendiri</label></div>
+                <div class="note" data-info-jemput hidden></div>
+                <h3 style="margin:20px 0 0">3. Jadwal</h3>
+                <div class="g2" style="gap:12px">
+                  <div><label>Tanggal</label><input type="date" name="tanggal" required></div>
+                  <div><label>Jam</label><select name="jam" required>
+                      <option value="">Pilih jam</option>
+                      <option value="08:00">08:00</option>
+                      <option value="09:00">09:00</option>
+                      <option value="10:00">10:00</option>
+                      <option value="11:00">11:00</option>
+                      <option value="13:00">13:00</option>
+                      <option value="14:00">14:00</option>
+                      <option value="15:00">15:00</option>
+                      <option value="16:00">16:00</option>
+                    </select></div>
+                </div>
+                <div data-alamat>
+                  <h3 style="margin:20px 0 0">4. Alamat penjemputan</h3><label class="pil"><input type="checkbox" name="pakai_akun" checked> Pakai alamat dari akun</label><label>Alamat lengkap</label><input name="alamat" placeholder="[Alamat dari akun]" maxlength="300"><label>Patokan lokasi</label><input name="patokan" placeholder="Dekat ..." maxlength="200"><label>Nomor WhatsApp</label><input type="tel" name="wa" placeholder="[Nomor dari akun]">
+                </div><label>Catatan untuk petugas</label><textarea rows="4" name="catatan" maxlength="500"></textarea>
+              </div>
+            </div>
+            <div class="warn" id="info-setoran" hidden></div>
+            <div class="err" role="alert" hidden></div>
+            <div class="ok" role="status" hidden></div><button class="btn" style="width:100%;margin-top:20px">Ajukan Setoran</button>
+          </form>
+        </div>
+      </section>
+      <section>
+        <div class="wrap">
+          <h3>Riwayat setoran</h3>
+          <table data-daftar="riwayat">
+            <tr>
+              <th>Tanggal</th>
+              <th>Jenis sampah</th>
+              <th>Berat</th>
+              <th>Status</th>
+              <th>Uang diterima</th>
+            </tr>
+            <tr>
+              <td>[tanggal]</td>
+              <td>Plastik</td>
+              <td>[00] kg</td>
+              <td><span class="badge">Selesai</span></td>
+            </tr>
+            <tr>
+              <td>[tanggal]</td>
+              <td>Kertas</td>
+              <td>[00] kg</td>
+              <td><span class="badge">Selesai</span></td>
+            </tr>
+            <tr>
+              <td>[tanggal]</td>
+              <td>Logam</td>
+              <td>[00] kg</td>
+              <td><span class="badge">Selesai</span></td>
+            </tr>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div><b>Bank Sampah Induk New Normal</b>Kontak untuk kerja sama</div>
+        <div>WhatsApp: [NOMOR WA]<br>Email: [EMAIL]</div>
+        <div>Alamat: [ALAMAT BANK SAMPAH]<br>Instagram: [AKUN INSTAGRAM]</div>
+      </div>
+    </footer>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>
