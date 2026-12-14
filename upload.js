@@ -1,13 +1,24 @@
 const crypto = require('crypto');
-const fs = require('fs/promises');
-const path = require('path');
 const multer = require('multer');
-const config = require('./config');
+const db = require('./db');
 const { GalatHttp } = require('./util');
 
 const MAKS_BYTE = 5 * 1024 * 1024;
+const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
-/** Menerima berkas di memori; isinya diperiksa (magic bytes) sebelum ditulis ke disk. */
+let tabelSiap = null;
+function pastikanTabel() {
+  return (tabelSiap ||= db.query(
+    `CREATE TABLE IF NOT EXISTS berkas_gambar (
+       nama text PRIMARY KEY,
+       mime text NOT NULL,
+       data bytea NOT NULL,
+       dibuat_pada timestamptz NOT NULL DEFAULT now()
+     )`,
+  ).catch((e) => { tabelSiap = null; throw e; }));
+}
+
+/** Menerima berkas di memori; isinya diperiksa (magic bytes) sebelum disimpan ke PostgreSQL. */
 const unggah = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAKS_BYTE, files: 8, fields: 30, fieldSize: 100 * 1024 },
@@ -21,24 +32,33 @@ function jenisGambar(b) {
 }
 
 /**
- * Simpan satu berkas gambar. Publik -> uploads/<acak>.<ext>, dikembalikan '/uploads/...'.
- * Privat -> uploads/privat/<acak>.<ext>, dikembalikan nama berkasnya saja.
+ * Simpan satu berkas gambar ke PostgreSQL (persisten di Vercel/serverless).
+ * Publik -> dikembalikan '/uploads/<nama>'. Privat -> dikembalikan '<nama>'.
  */
 async function simpanGambar(berkas, { privat = false } = {}) {
   const ext = jenisGambar(berkas.buffer);
   if (!ext) throw new GalatHttp(400, 'Berkas harus berupa gambar JPG, PNG, atau WebP.');
+  await pastikanTabel();
   const nama = `${crypto.randomBytes(16).toString('hex')}.${ext}`;
-  await fs.writeFile(path.join(privat ? config.uploadPrivatDir : config.uploadDir, nama), berkas.buffer, { flag: 'wx' });
+  await db.query('INSERT INTO berkas_gambar (nama, mime, data) VALUES ($1, $2, $3)', [nama, MIME[ext], berkas.buffer]);
   return privat ? nama : `/uploads/${nama}`;
 }
 
-/** Hapus berkas hasil simpanGambar (abaikan bila sudah tidak ada). */
-async function hapusBerkas(daftar, { privat = false } = {}) {
-  for (const f of [].concat(daftar || [])) {
-    if (!f) continue;
-    const nama = path.basename(f);
-    await fs.unlink(path.join(privat ? config.uploadPrivatDir : config.uploadDir, nama)).catch(() => {});
-  }
+/** Ambil berkas gambar dari PostgreSQL berdasarkan nama atau path '/uploads/...'. */
+async function ambilGambar(namaAtauPath) {
+  const nama = String(namaAtauPath || '').split('/').pop();
+  if (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(nama)) return null;
+  await pastikanTabel();
+  const { rows } = await db.query('SELECT mime, data FROM berkas_gambar WHERE nama = $1', [nama]);
+  return rows[0] || null;
 }
 
-module.exports = { unggah, simpanGambar, hapusBerkas, MAKS_BYTE };
+/** Hapus berkas hasil simpanGambar (abaikan bila sudah tidak ada). */
+async function hapusBerkas(daftar) {
+  const namaList = [].concat(daftar || []).filter(Boolean).map((f) => String(f).split('/').pop());
+  if (!namaList.length) return;
+  await pastikanTabel();
+  await db.query('DELETE FROM berkas_gambar WHERE nama = ANY($1::text[])', [namaList]).catch(() => {});
+}
+
+module.exports = { unggah, simpanGambar, ambilGambar, hapusBerkas, MAKS_BYTE };

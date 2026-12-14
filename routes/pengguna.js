@@ -4,7 +4,7 @@ const db = require('../db');
 const config = require('../config');
 const auth = require('../auth');
 const { wajibPeran } = auth;
-const { unggah, simpanGambar, hapusBerkas } = require('../upload');
+const { unggah, simpanGambar, ambilGambar, hapusBerkas } = require('../upload');
 const {
   GalatHttp, bungkus, teks, emailValid, normalisasiWa, tampilWa, tanggalValid, idParam, JENIS_SAMPAH, JAM_SETOR,
   dalamAreaJemput, bacaItem,
@@ -198,8 +198,9 @@ router.get('/setoran/:id/foto', bungkus(async (req, res) => {
   if (!s || !s.foto || (req.pengguna.peran !== 'pemilik' && s.pengguna_id !== req.pengguna.id)) {
     throw new GalatHttp(404, 'Foto tidak ditemukan.');
   }
-  res.set('Cache-Control', 'private, max-age=3600');
-  res.sendFile(path.join(config.uploadPrivatDir, path.basename(s.foto)));
+  const g = await ambilGambar(s.foto);
+  if (!g) throw new GalatHttp(404, 'Foto tidak ditemukan.');
+  res.set('Cache-Control', 'private, max-age=3600').type(g.mime).send(g.data);
 }));
 
 module.exports = router;

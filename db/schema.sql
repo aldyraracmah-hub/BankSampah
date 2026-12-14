@@ -256,3 +256,11 @@ CREATE INDEX IF NOT EXISTS mitra_status_idx ON mitra (status, diajukan_pada DESC
 -- Tabel versi sebelumnya (pencatatan penjualan sampah ke pengepul) tidak dipakai lagi.
 DROP TABLE IF EXISTS penjualan_item;
 DROP TABLE IF EXISTS penjualan;
+
+-- ── Berkas gambar (disimpan di PostgreSQL agar persisten di serverless/Vercel) ──
+CREATE TABLE IF NOT EXISTS berkas_gambar (
+  nama        text PRIMARY KEY,
+  mime        text NOT NULL,
+  data        bytea NOT NULL,
+  dibuat_pada timestamptz NOT NULL DEFAULT now()
+);

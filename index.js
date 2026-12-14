@@ -4,10 +4,8 @@ const express = require('express');
 const config = require('./config');
 const db = require('./db');
 const auth = require('./auth');
-const { GalatHttp } = require('./util');
-const { MAKS_BYTE } = require('./upload');
-
-fs.mkdirSync(config.uploadPrivatDir, { recursive: true });
+const { GalatHttp, bungkus } = require('./util');
+const { MAKS_BYTE, ambilGambar } = require('./upload');
 
 const app = express();
 app.disable('x-powered-by');
@@ -38,7 +36,11 @@ app.use('/css', express.static(path.join(config.akar, 'css')));
 app.use('/js', express.static(path.join(config.akar, 'js')));
 app.use('/assets', express.static(path.join(config.akar, 'assets')));
 app.use('/uploads/privat', (_req, res) => res.status(404).end()); // foto setoran hanya lewat /api/setoran/:id/foto
-app.use('/uploads', express.static(config.uploadDir, { index: false, dotfiles: 'deny', maxAge: '7d', redirect: false }));
+app.get('/uploads/:nama', bungkus(async (req, res) => {
+  const g = await ambilGambar(req.params.nama);
+  if (!g) return res.status(404).end();
+  res.set('Cache-Control', 'public, max-age=604800, immutable').type(g.mime).send(g.data);
+}));
 
 app.use(auth.muatPengguna);
 
