@@ -952,8 +952,11 @@
         </div>
       </div>`).join('');
       isi('total_pesanan', rupiah(total));
+      const pembayaran = $('#pembayaran').value, pengambilan = $('#pengambilan').value;
+      const pakaiOngkir = pengambilan !== 'Ambil langsung';
+      $('#ongkir-note').hidden = !pakaiOngkir;
       const nama = $('#pemesan').value.trim(), catatan = $('#catatan-pesan').value.trim();
-      const teks = `Halo ${NAMA_SITUS}, saya ingin memesan barang berikut:\n\n${pilih.map((p, i) => `${i + 1}. ${p.nama} (${rupiah(p.harga)}/${p.satuan}) × ${p.n} = ${rupiah(p.n * p.harga)}`).join('\n')}\n\nTotal: ${rupiah(total)} + ongkir\n\nNama: ${nama || '(isi nama)'}\nAlamat / catatan pengiriman: ${catatan || '(isi alamat, atau tulis "ambil sendiri")'}\n\nMohon konfirmasi ketersediaan stok, ongkir, dan cara pembayarannya. Terima kasih.`;
+      const teks = `Halo ${NAMA_SITUS}, saya ingin memesan barang berikut:\n\n${pilih.map((p, i) => `${i + 1}. ${p.nama} (${rupiah(p.harga)}/${p.satuan}) × ${p.n} = ${rupiah(p.n * p.harga)}`).join('\n')}\n\nTotal: ${rupiah(total)}${pakaiOngkir ? ' + ongkir' : ''}\nJenis pembayaran: ${pembayaran}\nSistem pengambilan: ${pengambilan}\n\nNama: ${nama || '(isi nama)'}\nAlamat / catatan pengiriman: ${catatan || '(isi alamat, atau tulis "ambil sendiri")'}\n\nMohon konfirmasi ketersediaan stok${pakaiOngkir ? ', ongkir,' : ''} dan cara pembayarannya. Terima kasih.`;
       if (situs.wa_chat) { tombol.href = `https://wa.me/${situs.wa_chat}?text=${encodeURIComponent(teks)}`; tombol.removeAttribute('aria-disabled'); tombol.style.opacity = ''; }
       else { tombol.removeAttribute('href'); tombol.setAttribute('aria-disabled', 'true'); tombol.style.opacity = '.5'; tombol.textContent = 'Nomor WhatsApp belum diatur'; }
     }
@@ -990,6 +993,7 @@
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) modal.hidden = true; });
     ['#pemesan', '#catatan-pesan'].forEach((q) => $(q).addEventListener('input', perbaruiKeranjang));
+    ['#pembayaran', '#pengambilan'].forEach((q) => $(q).addEventListener('change', perbaruiKeranjang));
 
     renderProduk();
     perbaruiKeranjang();
