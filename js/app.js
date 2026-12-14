@@ -893,49 +893,106 @@
     } catch (e) { if (e.status === 404) tidakDitemukan('Nasabah tidak ditemukan.', 'nasabah.html'); else throw e; }
   }
 
-  // ── Penjualan Barang (publik): katalog + pesanan lewat WhatsApp ──────
+  // ── Penjualan Barang (publik): e-commerce katalog + keranjang + WhatsApp ──
   async function produkPublik(_saya, situs) {
     const daftar = await api('/api/produk');
-    const grid = $('[data-daftar="produk"]'), ringkas = $('#ringkas'), tombol = $('#pesan-wa');
+    const grid = $('[data-daftar="produk"]'), cari = $('#cari-produk');
+    const modal = $('#keranjang-modal'), bukaBtn = $('#buka-keranjang'), tutupBtn = $('#tutup-keranjang');
+    const bodyKeranjang = $('[data-isi="baris_pesanan"]', modal), footKeranjang = $('#keranjang-foot'), tombol = $('#pesan-wa');
+    const KUNCI_LS = 'keranjang_produk';
     const jumlah = new Map(); // id -> jumlah dipesan
 
-    if (!daftar.length) { grid.innerHTML = '<p>Belum ada barang yang dijual saat ini. Silakan cek kembali nanti.</p>'; return; }
-    grid.innerHTML = daftar.map((p) => {
-      const habis = p.stok <= 0;
-      return `<div class="card${habis ? ' stok-habis' : ''}" data-id="${p.id}">${ph(p.foto, p.nama)}<h3>${esc(p.nama)}</h3>${p.deskripsi ? `<small>${esc(p.deskripsi)}</small>` : ''}
-        <p class="harga-produk" style="margin:8px 0 2px">${rupiah(p.harga)} <small style="font-weight:400">/ ${esc(p.satuan)}</small></p>
-        ${habis ? '<span class="badge x">Stok habis</span>' : `<small>Stok: ${angka.format(p.stok)} ${esc(p.satuan)}</small>
-        <div class="qty" style="margin-top:10px"><button type="button" data-d="-1" aria-label="Kurangi ${esc(p.nama)}" disabled>−</button><input type="number" min="0" max="${p.stok}" value="0" inputmode="numeric" aria-label="Jumlah ${esc(p.nama)}"><button type="button" data-d="1" aria-label="Tambah ${esc(p.nama)}">+</button></div>`}</div>`;
-    }).join('');
+    try {
+      const saved = JSON.parse(localStorage.getItem(KUNCI_LS) || '{}');
+      for (const p of daftar) {
+        const n = Math.max(0, Math.min(p.stok, Math.floor(Number(saved[p.id])) || 0));
+        if (n > 0) jumlah.set(p.id, n);
+      }
+    } catch { /* abaikan */ }
 
-    function perbarui() {
-      const pilih = daftar.filter((p) => jumlah.get(p.id) > 0).map((p) => ({ ...p, n: jumlah.get(p.id) }));
-      ringkas.hidden = !pilih.length;
-      if (!pilih.length) return;
+    const simpan = () => {
+      try { localStorage.setItem(KUNCI_LS, JSON.stringify(Object.fromEntries(jumlah))); } catch { /* abaikan */ }
+    };
+
+    function renderProduk() {
+      const kata = (cari?.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const tampil = daftar.filter((p) => !kata.length || kata.every((k) => `${p.nama} ${p.deskripsi || ''}`.toLowerCase().includes(k)));
+      if (!daftar.length) { grid.innerHTML = '<p>Belum ada barang yang dijual saat ini. Silakan cek kembali nanti.</p>'; return; }
+      if (!tampil.length) { grid.innerHTML = '<p>Tidak ada barang yang cocok dengan pencarian.</p>'; return; }
+      grid.innerHTML = tampil.map((p) => {
+        const habis = p.stok <= 0;
+        const n = jumlah.get(p.id) || 0;
+        const kontrol = habis
+          ? '<span class="badge x">Stok habis</span>'
+          : n > 0
+            ? `<div class="qty"><button type="button" data-d="-1" aria-label="Kurangi ${esc(p.nama)}">−</button><input type="number" min="0" max="${p.stok}" value="${n}" inputmode="numeric" aria-label="Jumlah ${esc(p.nama)}"><button type="button" data-d="1" aria-label="Tambah ${esc(p.nama)}"${n >= p.stok ? ' disabled' : ''}>+</button></div>`
+            : `<button type="button" class="btn s" data-tambah="${p.id}" style="width:100%">+ Tambah ke Keranjang</button>`;
+        return `<div class="card prod-card${habis ? ' stok-habis' : ''}" data-id="${p.id}">${ph(p.foto, p.nama)}<h3>${esc(p.nama)}</h3>${p.deskripsi ? `<small>${esc(p.deskripsi)}</small>` : ''}
+          <p class="harga-produk" style="margin:8px 0 2px">${rupiah(p.harga)} <small style="font-weight:400">/ ${esc(p.satuan)}</small></p>
+          ${habis ? '' : `<small>Stok: ${angka.format(p.stok)} ${esc(p.satuan)}</small>`}
+          <div class="prod-aksi">${kontrol}</div></div>`;
+      }).join('');
+    }
+
+    function perbaruiKeranjang() {
+      const pilih = daftar.filter((p) => (jumlah.get(p.id) || 0) > 0).map((p) => ({ ...p, n: jumlah.get(p.id) }));
+      const totalItem = pilih.reduce((a, p) => a + p.n, 0);
+      isi('jumlah_keranjang', angka.format(totalItem));
+      footKeranjang.hidden = !pilih.length;
+      if (!pilih.length) {
+        bodyKeranjang.innerHTML = '<p>Keranjang masih kosong. Yuk pilih barang terlebih dahulu.</p>';
+        return;
+      }
       const total = pilih.reduce((a, p) => a + p.n * p.harga, 0);
-      isi('baris_pesanan', '');
-      $('[data-isi="baris_pesanan"]').innerHTML = pilih.map((p) => `<div>${esc(p.nama)} × ${p.n} ${esc(p.satuan)} <span style="float:right">${rupiah(p.n * p.harga)}</span></div>`).join('');
+      bodyKeranjang.innerHTML = pilih.map((p) => `<div class="cart-item" data-id="${p.id}">
+        <div class="cart-item-info"><b>${esc(p.nama)}</b><br><small>${rupiah(p.harga)} / ${esc(p.satuan)} · Subtotal: <b>${rupiah(p.n * p.harga)}</b></small></div>
+        <div class="cart-item-ctrl">
+          <div class="qty"><button type="button" data-d="-1" aria-label="Kurangi ${esc(p.nama)}">−</button><input type="number" min="1" max="${p.stok}" value="${p.n}" inputmode="numeric" aria-label="Jumlah ${esc(p.nama)}"><button type="button" data-d="1" aria-label="Tambah ${esc(p.nama)}"${p.n >= p.stok ? ' disabled' : ''}>+</button></div>
+          <button type="button" class="btn o s" data-hapus="${p.id}" aria-label="Hapus ${esc(p.nama)}">×</button>
+        </div>
+      </div>`).join('');
       isi('total_pesanan', rupiah(total));
       const nama = $('#pemesan').value.trim(), catatan = $('#catatan-pesan').value.trim();
-      const teks = `Halo ${NAMA_SITUS}, saya ingin memesan barang berikut:\n\n${pilih.map((p, i) => `${i + 1}. ${p.nama} × ${p.n} ${p.satuan} = ${rupiah(p.n * p.harga)}`).join('\n')}\n\nTotal: ${rupiah(total)}\n\nNama: ${nama || '(isi nama)'}\nAlamat / catatan pengiriman: ${catatan || '(isi alamat, atau tulis "ambil sendiri")'}\n\nMohon konfirmasi ketersediaan stok dan cara pembayarannya. Terima kasih.`;
+      const teks = `Halo ${NAMA_SITUS}, saya ingin memesan barang berikut:\n\n${pilih.map((p, i) => `${i + 1}. ${p.nama} (${rupiah(p.harga)}/${p.satuan}) × ${p.n} = ${rupiah(p.n * p.harga)}`).join('\n')}\n\nTotal: ${rupiah(total)} + ongkir\n\nNama: ${nama || '(isi nama)'}\nAlamat / catatan pengiriman: ${catatan || '(isi alamat, atau tulis "ambil sendiri")'}\n\nMohon konfirmasi ketersediaan stok, ongkir, dan cara pembayarannya. Terima kasih.`;
       if (situs.wa_chat) { tombol.href = `https://wa.me/${situs.wa_chat}?text=${encodeURIComponent(teks)}`; tombol.removeAttribute('aria-disabled'); tombol.style.opacity = ''; }
       else { tombol.removeAttribute('href'); tombol.setAttribute('aria-disabled', 'true'); tombol.style.opacity = '.5'; tombol.textContent = 'Nomor WhatsApp belum diatur'; }
     }
-    function atur(kartu, n) {
-      const p = daftar.find((x) => String(x.id) === kartu.dataset.id);
+
+    function atur(id, n) {
+      const p = daftar.find((x) => x.id === Number(id));
+      if (!p) return;
       n = Math.max(0, Math.min(p.stok, Math.floor(Number(n)) || 0));
-      jumlah.set(p.id, n);
-      $('input', kartu).value = n;
-      $('[data-d="-1"]', kartu).disabled = n <= 0;
-      $('[data-d="1"]', kartu).disabled = n >= p.stok;
-      perbarui();
+      if (n > 0) jumlah.set(p.id, n); else jumlah.delete(p.id);
+      simpan();
+      renderProduk();
+      perbaruiKeranjang();
     }
+
     grid.addEventListener('click', (e) => {
+      const tambah = e.target.closest('button[data-tambah]');
+      if (tambah) return atur(tambah.dataset.tambah, 1);
       const b = e.target.closest('button[data-d]');
-      if (b) { const k = b.closest('.card'); atur(k, (jumlah.get(Number(k.dataset.id)) || 0) + Number(b.dataset.d)); }
+      if (b) { const k = b.closest('[data-id]'); atur(k.dataset.id, (jumlah.get(Number(k.dataset.id)) || 0) + Number(b.dataset.d)); }
     });
-    grid.addEventListener('input', (e) => { if (e.target.matches('.qty input')) atur(e.target.closest('.card'), e.target.value); });
-    ['#pemesan', '#catatan-pesan'].forEach((q) => $(q).addEventListener('input', perbarui));
+    grid.addEventListener('input', (e) => { if (e.target.matches('.qty input')) atur(e.target.closest('[data-id]').dataset.id, e.target.value); });
+
+    bodyKeranjang.addEventListener('click', (e) => {
+      const hapus = e.target.closest('button[data-hapus]');
+      if (hapus) return atur(hapus.dataset.hapus, 0);
+      const b = e.target.closest('button[data-d]');
+      if (b) { const k = b.closest('[data-id]'); atur(k.dataset.id, (jumlah.get(Number(k.dataset.id)) || 0) + Number(b.dataset.d)); }
+    });
+    bodyKeranjang.addEventListener('input', (e) => { if (e.target.matches('.qty input')) atur(e.target.closest('[data-id]').dataset.id, e.target.value); });
+
+    cari?.addEventListener('input', renderProduk);
+    bukaBtn.addEventListener('click', () => { modal.hidden = false; });
+    tutupBtn.addEventListener('click', () => { modal.hidden = true; });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) modal.hidden = true; });
+    ['#pemesan', '#catatan-pesan'].forEach((q) => $(q).addEventListener('input', perbaruiKeranjang));
+
+    renderProduk();
+    perbaruiKeranjang();
   }
 
   // ── Halaman kelola (pemilik): satu mesin untuk kegiatan, capaian, tips, produk ──

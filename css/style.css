@@ -139,3 +139,19 @@ tfoot td{font-weight:600;border-top:2px solid #c9c2a5;border-bottom:0}
 .badge.tolak{background:#fdecea;color:#7a1d14}
 details summary{cursor:pointer;color:var(--gd);font-weight:600;font-size:.8rem}
 details p{font-size:.8rem;max-width:46ch;white-space:pre-line}
+/* ── E-commerce Penjualan Barang & Keranjang ── */
+.shop-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.cart-btn{display:inline-flex;align-items:center;gap:8px;flex:none}
+.cart-count{background:#fff;color:var(--gd);font-size:.75rem;font-weight:700;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center}
+.prod-card{display:flex;flex-direction:column}
+.prod-card .prod-aksi{margin-top:auto;padding-top:12px}
+.cart-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;justify-content:flex-end}
+.cart-backdrop[hidden]{display:none}
+.cart-drawer{width:min(100%,440px);height:100%;border-radius:0;border:0;display:flex;flex-direction:column;padding:20px;overflow:hidden}
+.cart-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.cart-body{flex:1;overflow-y:auto;padding:12px 0}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+.cart-item-info{min-width:0;flex:1}
+.cart-item-ctrl{display:flex;align-items:center;gap:6px;flex:none}
+.cart-foot{border-top:1px solid var(--bd);padding-top:12px}
+.cart-foot label{display:block;font-size:.75rem;font-weight:600;margin:8px 0 4px}
