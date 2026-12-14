@@ -140,10 +140,12 @@ CREATE TABLE IF NOT EXISTS kunjungan (
 );
 CREATE INDEX IF NOT EXISTS kunjungan_hari_idx ON kunjungan (hari);
 
--- ── Daftar harga sampah nasabah (dikelola pemilik; contoh: November 2026) ─
+-- ── Daftar harga sampah nasabah, PER BULAN (dikelola pemilik) ────────────
+-- Tiap bulan punya daftar sendiri: kolom periode = tanggal 1 bulan tersebut (mis. 2026-11-01).
 -- harga NULL = tidak laku. Satu baris = satu varian (mis. Karton · "Kertas berpori sudah tersusun rapi dan diikat").
 CREATE TABLE IF NOT EXISTS harga_sampah (
   id          bigserial PRIMARY KEY,
+  periode     date,                               -- awal bulan; NOT NULL dipasang di bawah setelah data lama diisi
   kategori    text NOT NULL,                      -- Kertas, Logam, Logam Mulia, Kaca, Plastik, ...
   no          text,                               -- nomor jenis di daftar (kosong untuk varian lanjutan)
   jenis       text NOT NULL,
@@ -154,6 +156,50 @@ CREATE TABLE IF NOT EXISTS harga_sampah (
   urutan      integer NOT NULL DEFAULT 0,
   dibuat_pada timestamptz NOT NULL DEFAULT now()
 );
+
+-- Database lama (sebelum harga per bulan): tambahkan kolom periode.
+ALTER TABLE harga_sampah ADD COLUMN IF NOT EXISTS periode date;
+
+-- Satu baris per bulan yang punya daftar harga; catatan di bawah tabel (satu catatan per baris teks).
+CREATE TABLE IF NOT EXISTS harga_periode (
+  periode     date PRIMARY KEY CHECK (extract(day FROM periode) = 1),   -- selalu tanggal 1
+  catatan     text NOT NULL DEFAULT '',
+  dibuat_pada timestamptz NOT NULL DEFAULT now()
+);
+
+-- Pindahkan data lama: baris tanpa periode dimasukkan ke bulan yang tertulis di pengaturan 'harga_periode'
+-- (mis. "November 2026"); bila tidak terbaca, dipakai bulan berjalan. Catatan lama ikut dipindahkan.
+-- Hanya berjalan sekali: setelah semua baris punya periode, blok ini tidak melakukan apa-apa.
+DO $$
+DECLARE
+  label text;
+  bln   date;
+BEGIN
+  IF EXISTS (SELECT 1 FROM harga_sampah WHERE periode IS NULL) THEN
+    SELECT nilai INTO label FROM pengaturan WHERE kunci = 'harga_periode';
+    BEGIN
+      bln := make_date(
+        split_part(btrim(label), ' ', 2)::int,
+        array_position(ARRAY['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'],
+                       lower(split_part(btrim(label), ' ', 1))),
+        1);
+    EXCEPTION WHEN OTHERS THEN
+      bln := NULL;
+    END;
+    IF bln IS NULL THEN bln := date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta')::date; END IF;
+
+    UPDATE harga_sampah SET periode = bln WHERE periode IS NULL;
+    INSERT INTO harga_periode (periode, catatan)
+      VALUES (bln, COALESCE((SELECT nilai FROM pengaturan WHERE kunci = 'harga_catatan'), ''))
+      ON CONFLICT (periode) DO NOTHING;
+  END IF;
+  DELETE FROM pengaturan WHERE kunci IN ('harga_periode', 'harga_catatan');
+END $$;
+
+ALTER TABLE harga_sampah ALTER COLUMN periode SET NOT NULL;
+-- Jaga konsistensi: setiap periode di harga_sampah punya baris di harga_periode.
+INSERT INTO harga_periode (periode) SELECT DISTINCT periode FROM harga_sampah ON CONFLICT (periode) DO NOTHING;
+CREATE INDEX IF NOT EXISTS harga_sampah_periode_idx ON harga_sampah (periode, urutan, id);
 
 -- Rincian harga per setoran (snapshot nama, satuan & harga saat diinput, agar histori tidak berubah
 -- ketika daftar harga bulan berikutnya diperbarui).
@@ -183,6 +229,29 @@ CREATE TABLE IF NOT EXISTS produk (
   urutan      integer NOT NULL DEFAULT 0,
   dibuat_pada timestamptz NOT NULL DEFAULT now()
 );
+
+-- Snapshot kategori daftar harga (Kertas, Plastik, ...) pada rincian harga setoran: dipakai halaman Kerja Sama
+-- untuk menghitung harga & total harga per jenis sampah. Baris lama diisi dari daftar harga bila masih tertaut.
+ALTER TABLE setoran_harga ADD COLUMN IF NOT EXISTS kategori text;
+UPDATE setoran_harga sh SET kategori = hs.kategori
+  FROM harga_sampah hs WHERE sh.harga_id = hs.id AND sh.kategori IS NULL;
+
+-- ── Mitra kerja sama ────────────────────────────────────────────────────
+-- Mitra BUKAN peran baru: akunnya tetap peran 'pengguna' dengan hak yang sama persis. Tabel ini hanya menyimpan
+-- data tambahan (nama tampil, bidang, deskripsi, foto) dan status persetujuan oleh pemilik.
+-- menunggu = baru mendaftar, diterima = tampil di halaman Kerja Sama, ditolak = ditolak / status dicabut pemilik.
+CREATE TABLE IF NOT EXISTS mitra (
+  pengguna_id   bigint PRIMARY KEY REFERENCES pengguna (id) ON DELETE CASCADE,
+  status        text NOT NULL DEFAULT 'menunggu' CHECK (status IN ('menunggu', 'diterima', 'ditolak')),
+  nama_tampil   text NOT NULL,                    -- nama lembaga / usaha yang tampil di publik
+  bidang        text,
+  deskripsi     text,
+  foto          text,
+  diajukan_pada timestamptz NOT NULL DEFAULT now(),
+  diproses_pada timestamptz,
+  CHECK ((status = 'menunggu') = (diproses_pada IS NULL))
+);
+CREATE INDEX IF NOT EXISTS mitra_status_idx ON mitra (status, diajukan_pada DESC);
 
 -- Tabel versi sebelumnya (pencatatan penjualan sampah ke pengepul) tidak dipakai lagi.
 DROP TABLE IF EXISTS penjualan_item;

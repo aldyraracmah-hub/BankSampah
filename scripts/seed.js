@@ -68,18 +68,18 @@ async function seedHarga() {
   const { rows: [{ n }] } = await pool.query('SELECT count(*)::int AS n FROM harga_sampah');
   if (n > 0) return console.log('· Daftar harga sudah ada, dilewati.');
   const data = require('./data/harga-sampah');
+  const periode = `${data.periode}-01`; // harga disimpan per bulan: date awal bulan
   let urutan = 0;
   await transaksi(async (c) => {
+    await c.query('INSERT INTO harga_periode (periode, catatan) VALUES ($1, $2) ON CONFLICT (periode) DO UPDATE SET catatan = EXCLUDED.catatan',
+      [periode, data.catatan.join('\n')]);
     for (const [kategori, baris] of Object.entries(data.kategori)) {
       for (const [no, jenis, deskripsi, satuan, harga, keterangan] of baris) {
         await c.query(
-          `INSERT INTO harga_sampah (kategori, no, jenis, deskripsi, satuan, harga, keterangan, urutan)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-          [kategori, no || null, jenis, deskripsi, satuan, harga, keterangan, ++urutan]);
+          `INSERT INTO harga_sampah (periode, kategori, no, jenis, deskripsi, satuan, harga, keterangan, urutan)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+          [periode, kategori, no || null, jenis, deskripsi, satuan, harga, keterangan, ++urutan]);
       }
-    }
-    for (const [k, v] of [['harga_periode', data.periode], ['harga_catatan', data.catatan.join('\n')]]) {
-      await c.query('INSERT INTO pengaturan (kunci, nilai) VALUES ($1, $2) ON CONFLICT (kunci) DO UPDATE SET nilai = EXCLUDED.nilai', [k, v]);
     }
   });
   console.log(`✓ ${urutan} baris daftar harga (${data.periode}) dimuat`);
@@ -106,6 +106,11 @@ async function seedDemo() {
     }
 
     // Setoran selesai tersebar di bulan-bulan sebelumnya + bulan ini (untuk grafik)
+    // Harga per kategori dari daftar harga (dipakai rincian harga setoran SMA agar halaman Kerja Sama punya harga & total harga)
+    const { rows: hs } = await c.query(
+      `SELECT DISTINCT ON (kategori) id, kategori, jenis, satuan, harga FROM harga_sampah
+        WHERE harga IS NOT NULL AND satuan = 'Kg' AND kategori IN ('Kertas', 'Logam', 'Kaca', 'Plastik') ORDER BY kategori, id`);
+    const hargaPer = Object.fromEntries(hs.map((h) => [h.kategori.toLowerCase(), h]));
     const sebaran = [[40, 22], [60, 10], [45, 30], [78, 12], [65, 25], [95, 15]];
     for (let m = 0; m < 6; m++) {
       for (const [k, uid] of [[0, id[0]], [1, id[1]]]) {
@@ -116,7 +121,14 @@ async function seedDemo() {
         const [a, b] = sebaran[m];
         const bagi = k === 0 ? [a * 0.3, b * 0.3, 2, 1] : [a * 0.2, b * 0.2, 1, 1];
         for (const [i, j] of ['plastik', 'kertas', 'logam', 'kaca'].entries()) {
-          await c.query('INSERT INTO setoran_item VALUES ($1,$2,$3)', [s.id, j, Math.max(0.5, Math.round(bagi[i] * 10) / 10)]);
+          const berat = Math.max(0.5, Math.round(bagi[i] * 10) / 10);
+          await c.query('INSERT INTO setoran_item VALUES ($1,$2,$3)', [s.id, j, berat]);
+          const h = uid === id[1] && hargaPer[j];
+          if (h) {
+            await c.query(
+              'INSERT INTO setoran_harga (setoran_id, harga_id, nama, satuan, jumlah, harga_satuan, kategori) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+              [s.id, h.id, h.jenis, h.satuan, berat, h.harga, h.kategori]);
+          }
         }
       }
     }
@@ -128,6 +140,15 @@ async function seedDemo() {
          VALUES ($1,$2,(now() + interval '2 days')::date,'10:00',$3,$4,'6281234567803',$5) RETURNING id`, [uid, cara, alamat, patokan, catatan]);
       for (const [j, b] of items) await c.query('INSERT INTO setoran_item VALUES ($1,$2,$3)', [s.id, j, b]);
     }
+
+    // Mitra kerja sama: SMA diterima (ada rincian harga), Budi diterima (belum ada rincian harga), Siti menunggu persetujuan
+    await c.query(
+      `INSERT INTO mitra (pengguna_id, status, nama_tampil, bidang, deskripsi, diproses_pada) VALUES
+         ($1, 'diterima', 'SMA Negeri 1 Medan', 'Sekolah', 'Program bank sampah sekolah: siswa memilah dan menyetor sampah anorganik setiap bulan.', now() - interval '60 days'),
+         ($2, 'diterima', 'Kedai Kopi Santoso', 'Usaha kuliner', 'Kedai kopi keluarga yang rutin menyetor botol plastik dan kardus bekas kemasan.', now() - interval '30 days')`,
+      [id[1], id[0]]);
+    await c.query(
+      `INSERT INTO mitra (pengguna_id, nama_tampil, bidang, deskripsi) VALUES ($1, 'Warung Siti Aminah', 'Usaha kuliner', 'Warung makan rumahan yang ingin menyetor kardus dan botol bekas secara rutin.')`, [id[2]]);
 
     const keg = [
       ['Pelatihan Pemilahan Sampah', "now()", 'Pelatihan pemilahan sampah untuk warga sekitar bank sampah.'],

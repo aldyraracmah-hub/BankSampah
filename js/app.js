@@ -120,7 +120,7 @@
     if (saya.masuk) {
       const masuk = $('header.nav a.btn.s[href="masuk.html"]');
       if (masuk) {
-        masuk.outerHTML = `<div class="user"><span class="badge">${saya.peran === 'pemilik' ? 'Pemilik' : 'Pengguna'}</span><a class="btn o" href="index.html">Keluar</a></div>`;
+        masuk.outerHTML = `<div class="user"><span class="badge">${saya.peran === 'pemilik' ? 'Pemilik' : 'Akun'}</span><a class="btn o" href="index.html">Keluar</a></div>`;
       }
       // "Beranda" & logo membawa ke beranda sesuai peran
       $$('header.nav a[href="index.html"]').filter((a) => !a.closest('.user')).forEach((a) => { a.href = saya.beranda; });
@@ -282,6 +282,28 @@
 
   // ── Beranda pengguna ─────────────────────────────────────────────────
   const namaJenis = (j) => j[0].toUpperCase() + j.slice(1);
+  const namaJenisKondisi = (k) => (k === 'tercampur' ? 'Tercampur' : 'Terpilah');
+
+  function renderRiwayatNasabah(tabel, rows, { linkDetail = false } = {}) {
+    $$('tr', tabel).slice(1).forEach((tr) => tr.remove());
+    const status = { selesai: ['', 'Selesai'], menunggu: ['w', 'Menunggu konfirmasi'], dibatalkan: ['x', 'Dibatalkan'] };
+    tabel.insertAdjacentHTML('beforeend', rows.length
+      ? rows.map((r, idx) => {
+        const selesai = r.status === 'selesai';
+        const tanggalSel = linkDetail ? `<a class="lnk" href="detail-setoran.html?id=${r.id}">${tgl(r.tanggal)}</a>` : tgl(r.tanggal);
+        const debit = selesai ? rupiah(0) : '—';
+        const kredit = !selesai || r.diterima == null ? '—'
+          : `${rupiah(r.diterima)}${r.potongan_persen > 0 ? `<br><small>setelah potongan ${angka.format(r.potongan_persen)}%</small>` : ''}`;
+        const saldo = rupiah(r.saldo ?? 0);
+        const jenisHtml = (r.items || []).map((it) => {
+          const rinci = [it.isi, it.kondisi && namaJenisKondisi(it.kondisi)].filter(Boolean).join(' · ') + (it.keterangan ? ` (${it.keterangan})` : '');
+          return `<div><b>${esc(namaJenis(it.jenis))}</b> (${kg(it.berat_kg)})${rinci ? `<br><small>${esc(rinci)}</small>` : ''}</div>`;
+        }).join('') || '-';
+        const badgeStatus = selesai ? '' : `<span class="badge ${status[r.status][0]}">${status[r.status][1]}</span>`;
+        return `<tr><td>${idx + 1}</td><td>${tanggalSel}</td><td>${kg(r.total_kg)}</td><td>${jenisHtml}${badgeStatus}</td><td class="num">${debit}</td><td class="num">${kredit}</td><td class="num">${saldo}</td></tr>`;
+      }).join('')
+      : '<tr><td colspan="7">Belum ada riwayat nasabah.</td></tr>');
+  }
 
   async function berandaPengguna() {
     const f = $('#ajukan-setoran');
@@ -299,26 +321,20 @@
       isi('bulan_ini', `Bulan ini: ${kg(d.bulan_ini)}`);
       isi('uang_total', `Uang diterima: ${rupiah(d.uang_total)}`);
       ['plastik', 'kertas', 'logam', 'kaca'].forEach((j) => isi(j, kg(d.berat[j])));
-      const tabel = $('[data-daftar="riwayat"]');
-      $$('tr', tabel).slice(1).forEach((tr) => tr.remove());
-      const status = { selesai: ['', 'Selesai'], menunggu: ['w', 'Menunggu konfirmasi'], dibatalkan: ['x', 'Dibatalkan'] };
-      let terakhir = null;
-      tabel.insertAdjacentHTML('beforeend', d.riwayat.length
-        ? d.riwayat.map((r) => {
-          const pertama = r.id !== terakhir;
-          terakhir = r.id;
-          const uang = !pertama ? '' : r.diterima == null ? '—'
-            : `${rupiah(r.diterima)}${r.potongan_persen > 0 ? `<br><small>setelah potongan ${angka.format(r.potongan_persen)}%</small>` : ''}`;
-          const rinci = [r.isi, r.kondisi && namaJenisKondisi(r.kondisi)].filter(Boolean).join(' · ') + (r.keterangan ? ` (${r.keterangan})` : '');
-          return `<tr><td>${tgl(r.tanggal)}</td><td>${esc(namaJenis(r.jenis))}${rinci ? `<br><small>${esc(rinci)}</small>` : ''}</td><td>${kg(r.berat_kg)}</td><td><span class="badge ${status[r.status][0]}">${status[r.status][1]}</span></td><td>${uang}</td></tr>`;
-        }).join('')
-        : '<tr><td colspan="5">Belum ada setoran.</td></tr>');
+      renderRiwayatNasabah($('[data-daftar="riwayat"]'), d.riwayat);
       profil = d.profil;
+      const fp = $('#form-profil');
+      if (fp) {
+        for (const k of ['nama', 'penanggung_jawab', 'wa', 'email', 'alamat', 'kelurahan_kecamatan', 'kota', 'patokan']) {
+          if (fp.elements[k]) fp.elements[k].value = profil[k] || '';
+        }
+        const kel = $('[data-kelompok]', fp);
+        if (kel) kel.hidden = profil.jenis !== 'kelompok';
+      }
       pakaiAkun();
       kirimBtn.disabled = d.ada_menunggu;
       pesan(info, d.ada_menunggu ? 'Setoran sebelumnya masih menunggu konfirmasi. Kamu bisa mengajukan lagi setelah diproses.' : '');
     }
-    const namaJenisKondisi = (k) => (k === 'tercampur' ? 'Tercampur' : 'Terpilah');
 
     // 1. jenis sampah + berat + rincian (isi, terpilah/tercampur)
     const baris = $$('.rinci', f);
@@ -408,6 +424,31 @@
       }
     });
 
+    const fp = $('#form-profil');
+    if (fp) {
+      const galatP = $('.err', fp), suksesP = $('.ok', fp), simpanBtn = $('button.btn', fp);
+      fp.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        pesan(galatP, ''); pesan(suksesP, '');
+        const data = Object.fromEntries(new FormData(fp));
+        if (data.kata_sandi_baru || data.kata_sandi_lama || data.ulangi_kata_sandi) {
+          if (!data.kata_sandi_lama) return pesan(galatP, 'Isi kata sandi saat ini untuk mengganti kata sandi.');
+          if (data.kata_sandi_baru.length < 8) return pesan(galatP, 'Kata sandi baru minimal 8 karakter.');
+          if (data.kata_sandi_baru !== data.ulangi_kata_sandi) return pesan(galatP, 'Ulangi kata sandi baru tidak sama.');
+        }
+        simpanBtn.disabled = true;
+        try {
+          await api('/api/pengguna/profil', { method: 'PUT', json: data });
+          for (const k of ['kata_sandi_lama', 'kata_sandi_baru', 'ulangi_kata_sandi']) fp.elements[k].value = '';
+          pesan(suksesP, 'Pengaturan akun tersimpan.');
+          render(await api('/api/pengguna/beranda'));
+        } catch (er) {
+          pesan(galatP, er.message);
+        }
+        simpanBtn.disabled = false;
+      });
+    }
+
     render(await api('/api/pengguna/beranda'));
   }
 
@@ -491,7 +532,13 @@
     const bar = $('[data-aksi-bar]');
     const uangInput = f.elements.nilai_uang;
     let potongan = 0;
-    const harga = await api('/api/harga');
+    // Daftar harga yang dipakai = bulan dari tanggal setoran (bila bulan itu punya daftar), selain itu bulan berjalan/terbaru.
+    let harga;
+    try {
+      const awal = await api(`/api/pemilik/setoran/${encodeURIComponent(id)}`);
+      harga = await api(`/api/harga?periode=${encodeURIComponent(String(awal.tanggal).slice(0, 7))}`);
+      if (!harga.ada) harga = await api('/api/harga');
+    } catch { harga = await api('/api/harga'); }
     const rincian = barisBarang($('[data-baris]', f), $('[data-tambah]', f), harga.item, {
       sembunyiTidakLaku: true, labelHarga: 'Harga / satuan', isiHargaOtomatis: true,
       saat: () => { const t = rincian?.total(); if (t > 0) { uangInput.value = t; hitung(); } },
@@ -673,33 +720,73 @@
   }
 
   async function hargaSampah(saya) {
-    const d = await api('/api/harga');
     const pemilik = saya.peran === 'pemilik';
-    isi('periode', d.periode || '—');
     const tabel = $('[data-daftar="harga"]');
     const cari = $('#cari');
     const galat = $('.err'), sukses = $('.ok');
-    let kategoriSaatIni = null, noKat = 0, jenisSebelumnya = null;
+    const pilihBulan = $('#pilih-bulan');
+    const bulanBaru = $('#bulan-baru');
+    const YM = /^\d{4}-(0[1-9]|1[0-2])$/;
+    const ymBerikut = (ym) => { const t = +ym.slice(0, 4) * 12 + (+ym.slice(5, 7) - 1) + 1; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`; };
+    let d = null;   // data bulan yang sedang tampil (GET /api/harga)
+    let ym = '';    // bulan yang sedang tampil, 'YYYY-MM'
 
-    const baris = d.item.map((h) => {
-      let kepala = '';
-      if (h.kategori !== kategoriSaatIni) {
-        kategoriSaatIni = h.kategori; jenisSebelumnya = null;
-        kepala = `<tr class="kat" style="background:var(--tint);font-weight:700;color:var(--gd)"><td>${ROMAWI[noKat++] || ''}</td><td colspan="5">${esc(h.kategori)}</td></tr>`;
+    const adaPerubahan = () => pemilik && $$('input[data-id]', tabel).some((i) => i.value !== i.dataset.awal);
+
+    function gambarTabel() {
+      let kategoriSaatIni = null, noKat = 0, jenisSebelumnya = null;
+      const baris = d.item.map((h) => {
+        let kepala = '';
+        if (h.kategori !== kategoriSaatIni) {
+          kategoriSaatIni = h.kategori; jenisSebelumnya = null;
+          kepala = `<tr class="kat" style="background:var(--tint);font-weight:700;color:var(--gd)"><td>${ROMAWI[noKat++] || ''}</td><td colspan="5">${esc(h.kategori)}</td></tr>`;
+        }
+        const jenisTampil = h.jenis !== jenisSebelumnya;
+        jenisSebelumnya = h.jenis;
+        const harga = pemilik
+          ? `<input type="number" min="0" step="100" inputmode="numeric" data-id="${h.id}" data-awal="${h.harga ?? ''}" value="${h.harga ?? ''}" placeholder="Tidak laku" aria-label="Harga ${esc(namaBarang(h))}" style="min-width:110px">`
+          : (h.harga != null ? rupiah(h.harga) : '—');
+        const q = [h.kategori, h.jenis, h.deskripsi, h.keterangan].join(' ').toLowerCase();
+        return `${kepala}<tr data-q="${esc(q)}"><td>${esc(h.no || '')}</td><td>${jenisTampil ? `<b>${esc(h.jenis)}</b>` : ''}</td><td>${esc(h.deskripsi && !/^cukup jelas$/i.test(h.deskripsi) ? h.deskripsi : '')}</td><td>${esc(h.satuan)}</td><td>${harga}</td><td>${esc(h.keterangan || '')}</td></tr>`;
+      }).join('');
+      let kosong = 'Daftar harga belum tersedia.';
+      if (!d.ada && ym) kosong = `Belum ada daftar harga untuk ${bulanLabel(ym)}. Pilih bulan lain pada kolom Periode${pemilik ? ', atau klik "Buat bulan baru" untuk membuatnya' : ''}.`;
+      $$('tr', tabel).slice(1).forEach((tr) => tr.remove());
+      tabel.insertAdjacentHTML('beforeend', baris || `<tr><td colspan="6">${esc(kosong)}</td></tr>`);
+    }
+
+    function tampilkan() {
+      // pilihan bulan: semua bulan yang punya daftar, ditambah bulan yang diminta bila belum ada daftarnya
+      const semua = [...new Set([...d.bulan, ...(ym ? [ym] : [])])].sort().reverse();
+      pilihBulan.innerHTML = semua.length
+        ? semua.map((b) => `<option value="${b}">${esc(bulanLabel(b))}${d.bulan.includes(b) ? '' : ' (belum ada)'}</option>`).join('')
+        : '<option value="">Belum ada daftar harga</option>';
+      pilihBulan.value = ym;
+      isi('periode', ym ? bulanLabel(ym) : '—');
+      document.title = `Harga Sampah${ym ? ` ${bulanLabel(ym)}` : ''} · ${NAMA_SITUS}`;
+
+      gambarTabel();
+      $('[data-isi="catatan"]').innerHTML = d.ada
+        ? [`Sampah yang dijemput dipotong ${angka.format(d.potongan_persen)}% dari total keseluruhan nilai sampah.`, ...d.catatan].map((c) => `<li>${esc(c)}</li>`).join('')
+        : '';
+      cari.dispatchEvent(new Event('input')); // terapkan kembali pencarian yang sedang diketik
+
+      if (pemilik) {
+        $('#simpan-harga').disabled = !d.ada;
+        $('#hapus-bulan').disabled = !d.ada;
+        // usulan bulan baru: bulan yang diminta bila belum ada daftarnya, selain itu bulan setelah yang terbaru
+        bulanBaru.value = !d.ada && ym ? ym : ymBerikut(d.bulan[0] || ym || hariIniLokal().slice(0, 7));
       }
-      const jenisTampil = h.jenis !== jenisSebelumnya;
-      jenisSebelumnya = h.jenis;
-      const harga = pemilik
-        ? `<input type="number" min="0" step="100" inputmode="numeric" data-id="${h.id}" data-awal="${h.harga ?? ''}" value="${h.harga ?? ''}" placeholder="Tidak laku" aria-label="Harga ${esc(namaBarang(h))}" style="min-width:110px">`
-        : (h.harga != null ? rupiah(h.harga) : '—');
-      const q = [h.kategori, h.jenis, h.deskripsi, h.keterangan].join(' ').toLowerCase();
-      return `${kepala}<tr data-q="${esc(q)}"><td>${esc(h.no || '')}</td><td>${jenisTampil ? `<b>${esc(h.jenis)}</b>` : ''}</td><td>${esc(h.deskripsi && !/^cukup jelas$/i.test(h.deskripsi) ? h.deskripsi : '')}</td><td>${esc(h.satuan)}</td><td>${harga}</td><td>${esc(h.keterangan || '')}</td></tr>`;
-    }).join('');
-    $$('tr', tabel).slice(1).forEach((tr) => tr.remove());
-    tabel.insertAdjacentHTML('beforeend', baris || '<tr><td colspan="6">Daftar harga belum tersedia.</td></tr>');
+      const url = new URL(location.href);
+      if (ym) url.searchParams.set('periode', ym); else url.searchParams.delete('periode');
+      history.replaceState(null, '', url);
+    }
 
-    $('[data-isi="catatan"]').innerHTML = [`Sampah yang dijemput dipotong ${angka.format(d.potongan_persen)}% dari total keseluruhan nilai sampah.`, ...d.catatan]
-      .map((c) => `<li>${esc(c)}</li>`).join('');
+    async function muat(minta) {
+      d = await api(`/api/harga${minta ? `?periode=${encodeURIComponent(minta)}` : ''}`);
+      ym = d.periode || '';
+      tampilkan();
+    }
 
     cari.addEventListener('input', () => {
       const kata = cari.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -707,6 +794,7 @@
       const semua = $$('tr', tabel).slice(1);
       for (let i = semua.length - 1; i >= 0; i--) {
         const tr = semua[i];
+        if (!tr.dataset.q && !tr.classList.contains('kat')) continue; // baris pesan kosong
         if (tr.classList.contains('kat')) { tr.hidden = kata.length > 0 && !adaTampil; adaTampil = false; continue; }
         const cocok = kata.every((k) => tr.dataset.q.includes(k));
         tr.hidden = !cocok;
@@ -714,21 +802,64 @@
       }
     });
 
+    pilihBulan.addEventListener('change', async () => {
+      pesan(galat, ''); pesan(sukses, '');
+      const tujuan = pilihBulan.value;
+      if (!tujuan || tujuan === ym) return;
+      if (adaPerubahan() && !confirm('Ada perubahan harga yang belum disimpan. Pindah bulan dan buang perubahan?')) { pilihBulan.value = ym; return; }
+      try { await muat(tujuan); } catch (er) { pesan(galat, er.message); pilihBulan.value = ym; }
+    });
+
+    const awal = new URLSearchParams(location.search).get('periode');
+    try { await muat(YM.test(awal || '') ? awal : ''); } catch { await muat(''); }
+
     if (pemilik) {
       const bar = $('[data-pemilik-bar]');
       bar.hidden = false; bar.style.display = 'flex';
-      $('#periode').value = d.periode || '';
+
       $('#simpan-harga').addEventListener('click', async (e) => {
         pesan(galat, ''); pesan(sukses, '');
         const ubah = $$('input[data-id]', tabel).filter((i) => i.value !== i.dataset.awal).map((i) => ({ id: Number(i.dataset.id), harga: i.value }));
         e.target.disabled = true;
         try {
-          await api('/api/pemilik/harga', { method: 'PUT', json: { periode: $('#periode').value, harga: ubah } });
+          await api('/api/pemilik/harga', { method: 'PUT', json: { harga: ubah } });
           $$('input[data-id]', tabel).forEach((i) => { i.dataset.awal = i.value; });
-          isi('periode', $('#periode').value || '—');
-          pesan(sukses, ubah.length ? `${ubah.length} harga diperbarui.` : 'Tidak ada perubahan harga.');
+          pesan(sukses, ubah.length ? `${ubah.length} harga ${bulanLabel(ym)} diperbarui.` : 'Tidak ada perubahan harga.');
+        } catch (er) { pesan(galat, er.message); }
+        e.target.disabled = !d.ada;
+      });
+
+      $('#buat-bulan').addEventListener('click', async (e) => {
+        pesan(galat, ''); pesan(sukses, '');
+        const baru = bulanBaru.value;
+        if (!YM.test(baru)) return void pesan(galat, 'Pilih bulan baru terlebih dahulu.');
+        if (d.bulan.includes(baru)) return void pesan(galat, `Daftar harga ${bulanLabel(baru)} sudah ada. Pilih di kolom Periode.`);
+        if (adaPerubahan() && !confirm('Ada perubahan harga yang belum disimpan dan akan dibuang. Lanjutkan?')) return;
+        // bulan yang sedang dibuka dipakai sebagai titik awal; bila yang dibuka belum ada daftarnya, pakai bulan terbaru
+        const sumber = d.ada ? ym : (d.bulan[0] || null);
+        const ket = sumber ? `disalin dari ${bulanLabel(sumber)} (harga dapat diubah setelahnya)` : 'dimulai kosong';
+        if (!confirm(`Buat daftar harga ${bulanLabel(baru)}, ${ket}?`)) return;
+        e.target.disabled = true;
+        try {
+          const r = await api('/api/pemilik/harga-periode', { method: 'POST', json: { periode: baru, ...(sumber ? { salin_dari: sumber } : {}) } });
+          await muat(baru);
+          pesan(sukses, sumber ? `Daftar harga ${bulanLabel(baru)} dibuat (${r.disalin} baris disalin dari ${bulanLabel(sumber)}). Ubah harga yang berbeda lalu klik "Simpan harga".` : `Daftar harga ${bulanLabel(baru)} dibuat (kosong).`);
         } catch (er) { pesan(galat, er.message); }
         e.target.disabled = false;
+      });
+
+      $('#hapus-bulan').addEventListener('click', async (e) => {
+        pesan(galat, ''); pesan(sukses, '');
+        if (!d.ada) return;
+        if (!confirm(`Hapus seluruh daftar harga ${bulanLabel(ym)}? Tindakan ini tidak bisa dibatalkan. Rincian harga pada setoran lama tetap tersimpan.`)) return;
+        const dihapus = ym;
+        e.target.disabled = true;
+        try {
+          await api(`/api/pemilik/harga-periode/${encodeURIComponent(dihapus)}`, { method: 'DELETE' });
+          await muat('');
+          pesan(sukses, `Daftar harga ${bulanLabel(dihapus)} dihapus.`);
+        } catch (er) { pesan(galat, er.message); }
+        e.target.disabled = !d.ada;
       });
     }
   }
@@ -758,11 +889,7 @@
       isi('n_setoran', angka.format(d.ringkasan.jumlah_setoran)); isi('total_kg', kg(d.ringkasan.total_kg)); isi('total_uang', rupiah(d.ringkasan.total_uang));
       isi('wa', n.wa); isi('email', n.email || '-'); isi('pj', n.penanggung_jawab || '-'); isi('patokan', n.patokan || '-');
       isi('alamat', [n.alamat, n.kelurahan_kecamatan, n.kota].filter(Boolean).join(', ') || '-');
-      const st = { selesai: ['', 'Selesai'], menunggu: ['w', 'Menunggu konfirmasi'], dibatalkan: ['x', 'Dibatalkan'] };
-      const tabel = $('[data-daftar="riwayat"]');
-      $$('tr', tabel).slice(1).forEach((tr) => tr.remove());
-      tabel.insertAdjacentHTML('beforeend', d.setoran.length ? d.setoran.map((r) => `<tr><td><a class="lnk" href="detail-setoran.html?id=${r.id}">${tgl(r.tanggal)}</a></td><td>${esc(r.jenis_sampah || '-')}</td><td>${kg(r.total)}</td><td>${r.cara_setor === 'dijemput' ? 'Dijemput' : 'Antar sendiri'}</td><td><span class="badge ${st[r.status][0]}">${st[r.status][1]}</span></td><td>${r.diterima == null ? '—' : rupiah(r.diterima)}</td></tr>`).join('')
-        : '<tr><td colspan="6">Belum ada setoran.</td></tr>');
+      renderRiwayatNasabah($('[data-daftar="riwayat"]'), d.setoran, { linkDetail: true });
     } catch (e) { if (e.status === 404) tidakDitemukan('Nasabah tidak ditemukan.', 'nasabah.html'); else throw e; }
   }
 
@@ -940,16 +1067,152 @@
     });
   }
 
+  // ── Kerja Sama (mitra) ───────────────────────────────────────────────
+  const NAMA_JENIS = { plastik: 'Plastik', kertas: 'Kertas', logam: 'Logam', kaca: 'Kaca', organik: 'Organik', lainnya: 'Lainnya (barang per unit)' };
+  const jenisTampil = (j) => NAMA_JENIS[j] || j;
+  const tglIso = (iso) => tgl(new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }));
+
+  /** Diagram lingkaran (SVG) + legenda dari [{ jenis, berat, persen }]; irisan berwarna lewat kelas .j-<jenis>. */
+  function gambarPie(wadah, legenda, data) {
+    const irisan = data.filter((d) => d.berat > 0);
+    const total = irisan.reduce((a, d) => a + d.berat, 0);
+    const R = 95, C = 100;
+    if (!total) {
+      wadah.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="kosong" cx="${C}" cy="${C}" r="${R}"/><text x="${C}" y="${C + 4}" text-anchor="middle" font-size="11" fill="#555">Belum ada data</text></svg>`;
+      wadah.setAttribute('aria-label', 'Belum ada data sampah');
+      legenda.innerHTML = '';
+      return;
+    }
+    let sudut = -Math.PI / 2;
+    const titik = (a) => `${(C + R * Math.cos(a)).toFixed(3)} ${(C + R * Math.sin(a)).toFixed(3)}`;
+    const bagian = irisan.map((d) => {
+      const frak = d.berat / total;
+      const judul = `<title>${esc(jenisTampil(d.jenis))}: ${angka.format(d.persen)}% (${kg(d.berat)})</title>`;
+      if (frak > 0.9999) return `<circle class="j-${esc(d.jenis)}" cx="${C}" cy="${C}" r="${R}">${judul}</circle>`;
+      const awal = sudut;
+      sudut += frak * 2 * Math.PI;
+      return `<path class="j-${esc(d.jenis)}" d="M ${C} ${C} L ${titik(awal)} A ${R} ${R} 0 ${frak > 0.5 ? 1 : 0} 1 ${titik(sudut)} Z">${judul}</path>`;
+    });
+    wadah.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">${bagian.join('')}</svg>`;
+    wadah.setAttribute('aria-label', `Diagram lingkaran jenis sampah: ${irisan.map((d) => `${jenisTampil(d.jenis)} ${angka.format(d.persen)}%`).join(', ')}`);
+    legenda.innerHTML = irisan.map((d) => `<li class="j-${esc(d.jenis)}"><span class="sw"></span>${esc(jenisTampil(d.jenis))}<b>${angka.format(d.persen)}%</b></li>`).join('');
+  }
+
+  async function kerjaSama(saya) {
+    const daftar = await api('/api/mitra');
+    $('[data-daftar="mitra"]').innerHTML = daftar.length
+      ? daftar.map((m) => `<a class="card" href="detail-kerja-sama.html?id=${m.id}">${ph(m.foto, m.nama)}${m.bidang ? `<span class="badge">${esc(m.bidang)}</span>` : ''}<h3>${esc(m.nama)}</h3><small>${m.terakhir ? `Terakhir menyetor ${tgl(m.terakhir)}` : 'Belum ada setoran'}<br>${angka.format(m.persen)}% dari seluruh sampah</small></a>`).join('')
+      : '<p>Belum ada mitra kerja sama.</p>';
+
+    // Pendaftaran mitra: hanya pengguna biasa yang masuk; status ditentukan server.
+    const kotak = $('#kotak-mitra'), info = $('[data-mitra-info]', kotak), tombolMasuk = $('[data-mitra-masuk]', kotak), f = $('#form-mitra');
+    const galat = $('.err', f), sukses = $('.ok', f);
+    const unggah = zonaUnggah($('.drop', f), { onError: (t) => pesan(galat, t) });
+
+    async function tampilkan() {
+      const s = await api('/api/mitra/saya').catch(() => ({ masuk: false }));
+      f.hidden = true; tombolMasuk.hidden = true;
+      if (!s.masuk) {
+        info.textContent = 'Untuk mendaftar sebagai mitra, masuk atau buat akun pengguna terlebih dahulu.';
+        tombolMasuk.hidden = false;
+      } else if (s.peran === 'pemilik') {
+        info.textContent = 'Akun pemilik tidak perlu mendaftar sebagai mitra. Tinjau pendaftar di halaman Kelola Mitra.';
+        tombolMasuk.href = 'kelola-mitra.html'; tombolMasuk.textContent = 'Kelola mitra'; tombolMasuk.hidden = false;
+      } else if (s.status === 'menunggu') {
+        info.textContent = `Pendaftaran mitra "${s.data.nama_tampil}" sedang menunggu persetujuan pemilik.`;
+      } else if (s.status === 'diterima') {
+        info.textContent = `Terima kasih, "${s.data.nama_tampil}" sudah menjadi mitra kerja sama.`;
+      } else {
+        info.textContent = s.status === 'ditolak'
+          ? 'Pendaftaran mitra sebelumnya tidak disetujui. Kamu bisa memperbarui data dan mendaftar lagi.'
+          : 'Isi formulir berikut. Pemilik akan meninjau pendaftaranmu sebelum tampil di halaman ini.';
+        if (s.data) { f.nama_tampil.value = s.data.nama_tampil || ''; f.bidang.value = s.data.bidang || ''; f.deskripsi.value = s.data.deskripsi || ''; }
+        f.hidden = false;
+      }
+    }
+
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      pesan(galat, ''); pesan(sukses, '');
+      const tombol = $('button.btn', f);
+      tombol.disabled = true;
+      try {
+        await api('/api/mitra/daftar', { method: 'POST', body: new FormData(f) });
+        f.reset(); unggah.reset();
+        await tampilkan();
+        pesan($('[data-mitra-info]', kotak), 'Pendaftaran terkirim. Pemilik akan meninjau dan memberi kabar lewat WhatsApp.');
+      } catch (er) { pesan(galat, er.message); }
+      tombol.disabled = false;
+    });
+    await tampilkan();
+  }
+
+  async function detailKerjaSama() {
+    const id = idDariUrl();
+    if (!id) return void (location.href = 'kerja-sama.html');
+    try {
+      const m = await api(`/api/mitra/${encodeURIComponent(id)}`);
+      document.title = `${m.nama} · ${NAMA_SITUS}`;
+      isi('nama', m.nama); isi('bidang', m.bidang || ''); isi('deskripsi', m.deskripsi || '');
+      $('.badge[data-isi="bidang"]').hidden = !m.bidang;
+      isi('terakhir', m.terakhir ? tgl(m.terakhir) : 'Belum ada setoran');
+      isi('persen', `${angka.format(m.persen_keseluruhan)}%`);
+      gambar($('[data-isi="foto"]'), m.foto, m.nama);
+      gambarPie($('[data-pie]'), $('[data-legend]'), m.jenis);
+
+      const tabel = $('[data-daftar="jenis"]');
+      $$('tr', tabel).slice(1).forEach((tr) => tr.remove());
+      const rp = (n) => (n > 0 ? rupiah(n) : '–');
+      tabel.insertAdjacentHTML('beforeend', m.jenis.length
+        ? m.jenis.map((j) => `<tr class="j-${esc(j.jenis)}"><td><span class="legend" style="display:inline"><span class="sw" style="display:inline-block;margin-right:8px;vertical-align:-1px"></span></span>${esc(jenisTampil(j.jenis))}</td>`
+          + `<td class="num">${j.berat > 0 ? `${angka.format(j.persen)}%` : '–'}</td><td class="num">${j.berat > 0 ? kg(j.berat) : '–'}</td>`
+          + `<td class="num">${j.harga_per_kg ? rupiah(j.harga_per_kg) : '–'}</td><td class="num">${rp(j.total_harga)}</td></tr>`).join('')
+          + `<tfoot><tr><td>Total</td><td class="num">${angka.format(100)}%</td><td class="num">${kg(m.berat_total)}</td><td></td><td class="num">${rp(m.total_harga)}</td></tr></tfoot>`
+        : '<tr><td colspan="5">Belum ada setoran yang selesai.</td></tr>');
+    } catch (e) { if (e.status === 404) tidakDitemukan('Mitra tidak ditemukan.', 'kerja-sama.html'); else throw e; }
+  }
+
+  async function kelolaMitra() {
+    const tabel = $('[data-daftar="kelola-mitra"]'), galat = $('.err', tabel.closest('.card'));
+    const status = { menunggu: '<span class="badge w">Menunggu</span>', diterima: '<span class="badge">Diterima</span>', ditolak: '<span class="badge x">Ditolak</span>' };
+    async function muat() {
+      const rows = await api('/api/pemilik/mitra');
+      $$('tr', tabel).slice(1).forEach((tr) => tr.remove());
+      tabel.insertAdjacentHTML('beforeend', rows.length ? rows.map((r) => `<tr>
+        <td><b>${esc(r.nama)}</b>${r.bidang ? `<br><small>${esc(r.bidang)}</small>` : ''}
+          <details><summary>Deskripsi</summary><p>${esc(r.deskripsi || '-')}</p></details></td>
+        <td>${esc(r.nama_akun)} · ${r.jenis === 'kelompok' ? 'Kelompok' : 'Individu'}<br><small>${esc(r.wa)}${r.email ? `<br>${esc(r.email)}` : ''}${r.kota ? `<br>${esc(r.kota)}` : ''}</small></td>
+        <td>${tglIso(r.diajukan_pada)}</td><td>${status[r.status]}</td>
+        <td>${r.status === 'menunggu'
+          ? `<button class="btn s" data-aksi="terima" data-id="${r.id}">Terima</button> <button class="btn s" data-aksi="tolak" data-id="${r.id}">Tolak</button>`
+          : r.status === 'diterima'
+            ? `<a class="btn s o" href="detail-kerja-sama.html?id=${r.id}">Lihat</a> <button class="btn s o" data-aksi="cabut" data-id="${r.id}">Cabut</button>`
+            : `<button class="btn s" data-aksi="terima" data-id="${r.id}">Terima</button>`}</td></tr>`).join('')
+        : '<tr><td colspan="5">Belum ada yang mendaftar sebagai mitra.</td></tr>');
+    }
+    tabel.addEventListener('click', async (e) => {
+      const b = e.target.closest('button[data-aksi]');
+      if (!b) return;
+      const tanya = { tolak: 'Tolak pendaftaran mitra ini?', cabut: 'Cabut status mitra? Mitra tidak lagi tampil di halaman Kerja Sama (akun penggunanya tetap ada).' }[b.dataset.aksi];
+      if (tanya && !confirm(tanya)) return;
+      b.disabled = true; pesan(galat, '');
+      try { await api(`/api/pemilik/mitra/${b.dataset.id}/${b.dataset.aksi}`, { method: 'POST' }); } catch (er) { pesan(galat, er.message); }
+      await muat();
+    });
+    await muat();
+  }
+
   // ── Mulai ────────────────────────────────────────────────────────────
   const HALAMAN = {
     'index.html': beranda, 'tentang-kami.html': tentang, 'kegiatan.html': kegiatan, 'detail-kegiatan.html': detailKegiatan,
     'capaian.html': capaian, 'detail-capaian.html': detailCapaian, 'tips-pengolahan.html': tips, 'detail-tips.html': detailTips,
     'harga-sampah.html': hargaSampah, 'nasabah.html': nasabah, 'penjualan.html': produkPublik, 'kelola-kegiatan.html': kelolaKegiatan, 'kelola-capaian.html': kelolaCapaian,
     'kelola-tips.html': kelolaTips, 'kelola-produk.html': kelolaProduk, 'edit-tentang.html': editTentang,
+    'kerja-sama.html': kerjaSama, 'detail-kerja-sama.html': detailKerjaSama, 'kelola-mitra.html': kelolaMitra,
     'masuk.html': masuk, 'beranda-pengguna.html': berandaPengguna, 'beranda-pemilik.html': berandaPemilik, 'detail-setoran.html': detailSetoran,
   };
   const TERLINDUNGI = new Set(['beranda-pengguna.html', 'beranda-pemilik.html', 'detail-setoran.html', 'nasabah.html',
-    'kelola-kegiatan.html', 'kelola-capaian.html', 'kelola-tips.html', 'kelola-produk.html', 'edit-tentang.html']);
+    'kelola-kegiatan.html', 'kelola-capaian.html', 'kelola-tips.html', 'kelola-produk.html', 'kelola-mitra.html', 'edit-tentang.html']);
 
   async function mulai() {
     const nama = location.pathname.split('/').pop() || 'index.html';

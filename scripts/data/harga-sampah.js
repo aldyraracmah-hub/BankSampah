@@ -2,7 +2,7 @@
 // Baris: [no, jenis, deskripsi, satuan, harga (null = tidak laku), keterangan]
 const K = 'Kg';
 module.exports = {
-  periode: 'November 2026',
+  periode: '2026-11', // YYYY-MM; bulan lain ditambah pemilik lewat halaman Harga Sampah
   // Catatan 3 (potongan penjemputan) tidak disimpan di sini: ditampilkan otomatis dari PICKUP_FEE_PERCENT.
   // Catatan 4–7 dan 9 (harga per unit) dimasukkan sebagai baris di kategori "Barang Lain (per unit)".
   catatan: [

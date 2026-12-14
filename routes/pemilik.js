@@ -130,13 +130,13 @@ router.put('/pemilik/setoran/:id', bungkus(async (req, res) => {
               [id, bh.nama, bh.satuan, bh.jumlah, bh.harga_satuan]);
             continue;
           }
-          const { rows: [h] } = await c.query('SELECT jenis, deskripsi, satuan, harga FROM harga_sampah WHERE id = $1', [bh.harga_id]);
+          const { rows: [h] } = await c.query('SELECT jenis, kategori, deskripsi, satuan, harga FROM harga_sampah WHERE id = $1', [bh.harga_id]);
           if (!h) throw new GalatHttp(400, 'Barang pada rincian harga tidak ditemukan.');
           const harga = bh.harga_satuan ?? h.harga;
           if (harga == null) throw new GalatHttp(400, `Barang "${namaBarang(h)}" tidak laku; isi harga satuan secara manual.`);
           await c.query(
-            'INSERT INTO setoran_harga (setoran_id, harga_id, nama, satuan, jumlah, harga_satuan) VALUES ($1, $2, $3, $4, $5, $6)',
-            [id, bh.harga_id, namaBarang(h), h.satuan, bh.jumlah, harga]);
+            'INSERT INTO setoran_harga (setoran_id, harga_id, nama, satuan, jumlah, harga_satuan, kategori) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+            [id, bh.harga_id, namaBarang(h), h.satuan, bh.jumlah, harga, h.kategori]);
         }
       }
     });

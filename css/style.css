@@ -78,20 +78,20 @@ body:has(.wa-float) footer{padding-bottom:72px}
 .baris select,.baris input{font-size:.8rem}
 @media(max-width:560px){.baris{grid-template-columns:1fr 1fr}.baris>select:first-child{grid-column:1/-1}}
 /* ── Header: teks tidak pernah terpotong ke baris baru; menu ringkas (hamburger) di layar sempit ── */
-.nav .wrap{max-width:1280px;gap:20px}
+.nav .wrap{max-width:1440px;gap:16px}
 .brand,.nav li a,.nav .btn,.nav .user .badge{white-space:nowrap}
 .brand{flex:none}
 .nav nav{flex:1;min-width:0;display:flex;justify-content:center}
-.nav ul{gap:18px;margin:0}
+.nav ul{gap:14px;margin:0;font-size:.82rem}
 .nav .wrap>.btn,.nav .user{flex:none}
 .nav-toggle{display:none;flex:none;background:#fff;border:1.5px solid var(--g);color:var(--gd);border-radius:10px;padding:8px 14px;font:600 .85rem inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
-@media(max-width:1260px){
+@media(max-width:1339px){
   .nav .wrap{flex-wrap:wrap;height:auto;min-height:64px;padding:10px 24px;gap:10px 14px}
   .nav-toggle{display:inline-block;margin-left:auto;order:2}
   .nav .wrap>.btn,.nav .user{order:3}
   .nav nav{order:5;flex-basis:100%;display:none}
   .nav.open nav{display:block}
-  .nav ul{flex-direction:column;gap:0;align-items:stretch;padding-bottom:6px}
+  .nav ul{flex-direction:column;gap:0;align-items:stretch;padding-bottom:6px;font-size:.9rem}
   .nav li a{display:block;padding:12px 4px;border-bottom:1px solid var(--bd)}
   .nav li a[aria-current]{border-bottom:1px solid var(--bd);border-left:3px solid var(--g);padding-left:10px}
 }
@@ -117,3 +117,25 @@ table .btn.s{white-space:nowrap}
 @media(max-width:400px){.brand{font-size:.8rem}.nav-toggle{font-size:0;padding:7px 12px}.nav-toggle::before{content:'☰';font-size:1.1rem}.nav-toggle[aria-expanded=true]::before{content:'✕'}}
 .ringkas label{display:block;font-size:.75rem;font-weight:600;margin:12px 0 4px}
 body:has(.ringkas:not([hidden])) .wa-float{display:none}
+/* ── Header: logo tidak gepeng, penanda halaman aktif jelas ── */
+.logo{object-fit:cover;flex:none;display:block}
+.nav li a:hover{color:var(--g)}
+/* ── Kerja Sama: kartu mitra, diagram lingkaran, legenda, status ── */
+.btn[hidden]{display:none}
+.card[href]{display:block;transition:box-shadow .15s,border-color .15s}
+.card[href]:hover{border-color:var(--g);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.card .badge{margin-bottom:6px}
+.pie{width:min(100%,240px);margin:4px auto 16px}
+.pie svg{display:block;width:100%;height:auto}
+.pie path,.pie circle{fill:var(--c);stroke:#fff;stroke-width:1.5}
+.pie .kosong{fill:var(--ph);stroke:none}
+.legend{list-style:none;margin:0;padding:0;text-align:left;font-size:.85rem}
+.legend li{display:flex;align-items:center;gap:8px;padding:4px 0}
+.legend .sw{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.legend b{margin-left:auto;color:var(--gd)}
+.j-plastik{--c:#1f7a3d}.j-kertas{--c:#f5821f}.j-logam{--c:#3b6ea5}.j-kaca{--c:#8e5ea2}.j-organik{--c:#9c7a3c}.j-lainnya{--c:#8a8a8a}
+td.num,th.num{text-align:right;white-space:nowrap}
+tfoot td{font-weight:600;border-top:2px solid #c9c2a5;border-bottom:0}
+.badge.tolak{background:#fdecea;color:#7a1d14}
+details summary{cursor:pointer;color:var(--gd);font-weight:600;font-size:.8rem}
+details p{font-size:.8rem;max-width:46ch;white-space:pre-line}

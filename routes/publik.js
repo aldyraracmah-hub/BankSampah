@@ -21,19 +21,36 @@ router.get('/situs', bungkus(async (_req, res) => {
   res.json({ ...situs, wa_chat: waChat });
 }));
 
-// Daftar harga sampah nasabah (publik)
-router.get('/harga', bungkus(async (_req, res) => {
-  const [item, info] = await Promise.all([
-    db.query('SELECT id, kategori, no, jenis, deskripsi, satuan, harga, keterangan FROM harga_sampah ORDER BY urutan, id'),
-    db.query(`SELECT kunci, nilai FROM pengaturan WHERE kunci IN ('harga_periode', 'harga_catatan')`),
-  ]);
-  const p = Object.fromEntries(info.rows.map((r) => [r.kunci, r.nilai]));
-  res.json({
-    periode: p.harga_periode || null,
-    catatan: (p.harga_catatan || '').split('\n').filter(Boolean),
-    potongan_persen: config.jemput.potonganPersen,
-    item: item.rows,
-  });
+// Daftar harga sampah nasabah per bulan (publik).
+//   GET /api/harga                -> bulan berjalan (atau bulan terbaru yang sudah ada sebelum/sampai bulan ini)
+//   GET /api/harga?periode=YYYY-MM -> bulan itu; bila belum ada daftarnya: ada=false dan item kosong
+// `bulan` = semua bulan yang punya daftar harga (terbaru dulu), dipakai untuk pilihan bulan di halaman.
+const BULAN_VALID = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+router.get('/harga', bungkus(async (req, res) => {
+  const minta = typeof req.query.periode === 'string' ? req.query.periode.trim() : '';
+  if (minta && !BULAN_VALID.test(minta)) throw new GalatHttp(400, 'Periode harus berformat YYYY-MM, mis. 2026-12.');
+
+  const { rows: daftar } = await db.query(`SELECT to_char(periode, 'YYYY-MM') AS ym FROM harga_periode ORDER BY periode DESC`);
+  const bulan = daftar.map((r) => r.ym);
+  const { rows: [{ ini }] } = await db.query(`SELECT to_char(now() AT TIME ZONE '${TZ}', 'YYYY-MM') AS ini`);
+
+  // Tanpa ?periode: bulan berjalan; bila belum dibuat, bulan terbaru yang tidak melewati bulan ini; bila semuanya
+  // di masa depan, yang paling awal. Daftar `bulan` terurut menurun, jadi cukup cari yang pertama <= ini.
+  let ym = minta || bulan.find((b) => b <= ini) || bulan[bulan.length - 1] || null;
+  const ada = ym !== null && bulan.includes(ym);
+
+  let item = [], catatan = [];
+  if (ada) {
+    const [i, p] = await Promise.all([
+      db.query(`SELECT id, kategori, no, jenis, deskripsi, satuan, harga, keterangan
+                  FROM harga_sampah WHERE periode = $1::date ORDER BY urutan, id`, [`${ym}-01`]),
+      db.query('SELECT catatan FROM harga_periode WHERE periode = $1::date', [`${ym}-01`]),
+    ]);
+    item = i.rows;
+    catatan = (p.rows[0]?.catatan || '').split('\n').filter(Boolean);
+  }
+  res.json({ periode: ym, ada, bulan, bulan_ini: ini, catatan, potongan_persen: config.jemput.potonganPersen, item });
 }));
 
 // Aturan penjemputan (dipakai formulir setoran untuk menampilkan/menonaktifkan opsi "Dijemput")

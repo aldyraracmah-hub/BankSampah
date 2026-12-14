@@ -2,10 +2,11 @@ const path = require('path');
 const router = require('express').Router();
 const db = require('../db');
 const config = require('../config');
-const { wajibPeran } = require('../auth');
+const auth = require('../auth');
+const { wajibPeran } = auth;
 const { unggah, simpanGambar, hapusBerkas } = require('../upload');
 const {
-  GalatHttp, bungkus, teks, normalisasiWa, tampilWa, tanggalValid, idParam, JENIS_SAMPAH, JAM_SETOR,
+  GalatHttp, bungkus, teks, emailValid, normalisasiWa, tampilWa, tanggalValid, idParam, JENIS_SAMPAH, JAM_SETOR,
   dalamAreaJemput, bacaItem,
 } = require('../util');
 
@@ -25,11 +26,28 @@ router.get('/pengguna/beranda', wajibPeran('pengguna'), bungkus(async (req, res)
       `SELECT COALESCE(SUM(i.berat_kg), 0) AS kg FROM setoran s JOIN setoran_item i ON i.setoran_id = s.id
         WHERE s.pengguna_id = $1 AND s.status = 'selesai' AND (s.diproses_pada AT TIME ZONE '${TZ}') >= ${AWAL_BULAN}`, [id]),
     db.query(
-      `SELECT s.id, s.tanggal, s.status, s.cara_setor, s.potongan_persen, ${DITERIMA} AS diterima,
-              i.jenis, i.berat_kg, i.isi, i.kondisi, i.keterangan
-         FROM setoran s JOIN setoran_item i ON i.setoran_id = s.id
+      `WITH mutasi AS (
+         SELECT s.id,
+                SUM(CASE WHEN s.status = 'selesai' THEN COALESCE(${DITERIMA}, 0) ELSE 0 END)
+                  OVER (ORDER BY s.diajukan_pada ASC, s.id ASC)::bigint AS saldo
+           FROM setoran s
+          WHERE s.pengguna_id = $1
+       )
+       SELECT s.id, s.tanggal, s.status, s.cara_setor, s.potongan_persen, ${DITERIMA} AS diterima, m.saldo,
+              COALESCE(SUM(i.berat_kg), 0) AS total_kg,
+              COALESCE(
+                json_agg(
+                  json_build_object('jenis', i.jenis, 'berat_kg', i.berat_kg, 'isi', i.isi, 'kondisi', i.kondisi, 'keterangan', i.keterangan)
+                  ORDER BY array_position($2::text[], i.jenis)
+                ) FILTER (WHERE i.jenis IS NOT NULL),
+                '[]'::json
+              ) AS items
+         FROM setoran s
+         JOIN mutasi m ON m.id = s.id
+         LEFT JOIN setoran_item i ON i.setoran_id = s.id
         WHERE s.pengguna_id = $1
-        ORDER BY s.diajukan_pada DESC, s.id DESC, array_position($2::text[], i.jenis) LIMIT 60`, [id, JENIS_SAMPAH]),
+        GROUP BY s.id, m.saldo
+        ORDER BY s.diajukan_pada DESC, s.id DESC LIMIT 60`, [id, JENIS_SAMPAH]),
     db.query(`SELECT 1 FROM setoran WHERE pengguna_id = $1 AND status = 'menunggu'`, [id]),
     db.query(`SELECT COALESCE(SUM(${DITERIMA}), 0)::bigint AS total FROM setoran s WHERE s.pengguna_id = $1 AND s.status = 'selesai'`, [id]),
   ]);
@@ -44,7 +62,12 @@ router.get('/pengguna/beranda', wajibPeran('pengguna'), bungkus(async (req, res)
     riwayat: riwayat.rows,
     ada_menunggu: menunggu.rowCount > 0,
     profil: {
+      jenis: req.pengguna.jenis,
+      nama: req.pengguna.nama,
+      penanggung_jawab: req.pengguna.penanggung_jawab,
+      email: req.pengguna.email,
       alamat: req.pengguna.alamat, kelurahan_kecamatan: req.pengguna.kelurahan_kecamatan,
+      kota: req.pengguna.kota,
       patokan: req.pengguna.patokan, wa: tampilWa(req.pengguna.wa),
     },
   });
@@ -114,6 +137,57 @@ router.post('/pengguna/setoran', wajibPeran('pengguna'), unggah.single('foto'), 
     }
     throw e;
   }
+}));
+
+// ── Pengaturan akun pengguna ────────────────────────────────────────────
+router.put('/pengguna/profil', wajibPeran('pengguna'), bungkus(async (req, res) => {
+  const b = req.body || {};
+  const p = req.pengguna;
+  const nama = teks(b.nama, { wajib: true, maks: 150, label: 'Nama lengkap / nama lembaga' });
+  const pj = teks(b.penanggung_jawab, { maks: 150, wajib: p.jenis === 'kelompok', label: 'Nama penanggung jawab' });
+  const wa = normalisasiWa(b.wa);
+  if (!wa) throw new GalatHttp(400, 'Nomor WhatsApp tidak valid. Contoh: 08123456789.');
+  const email = teks(b.email, { maks: 254 })?.toLowerCase() ?? null;
+  if (email && !emailValid(email)) throw new GalatHttp(400, 'Format email tidak valid.');
+  const alamat = teks(b.alamat, { wajib: true, maks: 300, label: 'Alamat lengkap' });
+  const kel = teks(b.kelurahan_kecamatan, { maks: 150 });
+  const kota = teks(b.kota, { wajib: true, maks: 100, label: 'Kota' });
+  const patokan = teks(b.patokan, { maks: 200 });
+
+  const sandiBaru = typeof b.kata_sandi_baru === 'string' ? b.kata_sandi_baru : '';
+  const sandiLama = typeof b.kata_sandi_lama === 'string' ? b.kata_sandi_lama : '';
+  const ulangi = typeof b.ulangi_kata_sandi === 'string' ? b.ulangi_kata_sandi : '';
+  let hashBaru = null;
+  if (sandiBaru || sandiLama || ulangi) {
+    if (!sandiLama) throw new GalatHttp(400, 'Isi kata sandi saat ini untuk mengganti kata sandi.');
+    if (sandiBaru.length < 8) throw new GalatHttp(400, 'Kata sandi baru minimal 8 karakter.');
+    if (sandiBaru.length > 200) throw new GalatHttp(400, 'Kata sandi baru terlalu panjang.');
+    if (sandiBaru !== ulangi) throw new GalatHttp(400, 'Ulangi kata sandi baru tidak sama.');
+    const { rows: [u] } = await db.query('SELECT password_hash FROM pengguna WHERE id = $1', [p.id]);
+    if (!u || !(await auth.cocokKataSandi(sandiLama.slice(0, 200), u.password_hash))) {
+      throw new GalatHttp(400, 'Kata sandi saat ini salah.');
+    }
+    hashBaru = await auth.hashKataSandi(sandiBaru);
+  }
+
+  try {
+    await db.query(
+      `UPDATE pengguna
+          SET nama = $2, penanggung_jawab = $3, wa = $4, email = $5, alamat = $6,
+              kelurahan_kecamatan = $7, kota = $8, patokan = $9,
+              password_hash = COALESCE($10, password_hash)
+        WHERE id = $1`,
+      [p.id, nama, pj, wa, email, alamat, kel, kota, patokan, hashBaru],
+    );
+  } catch (e) {
+    if (e.code === '23505') {
+      throw new GalatHttp(409, e.constraint === 'pengguna_email_uq'
+        ? 'Email ini sudah digunakan akun lain.'
+        : 'Nomor WhatsApp ini sudah digunakan akun lain.');
+    }
+    throw e;
+  }
+  res.json({ ok: true });
 }));
 
 // ── Foto sampah: privat, hanya pemilik akun setoran & pemilik bank sampah ──
