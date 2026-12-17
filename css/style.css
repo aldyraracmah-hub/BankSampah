@@ -155,3 +155,87 @@ details p{font-size:.8rem;max-width:46ch;white-space:pre-line}
 .cart-item-ctrl{display:flex;align-items:center;gap:6px;flex:none}
 .cart-foot{border-top:1px solid var(--bd);padding-top:12px}
 .cart-foot label{display:block;font-size:.75rem;font-weight:600;margin:8px 0 4px}
+
+/* ── Status memuat: kerangka (skeleton) menggantikan teks placeholder ──────────────────────────
+ * <html class="memuat"> dipasang js/boot.js sebelum gambar pertama; js/app.js melepasnya setelah data tampil.
+ * Kelas "gagal" = data tidak bisa dimuat: kerangka tetap tampil tetapi diam, ditambah banner "Coba lagi". */
+:root{--sk-a:#e4ebe0;--sk-b:#f3f7f0;--sk-grad:linear-gradient(100deg,var(--sk-a) 30%,var(--sk-b) 50%,var(--sk-a) 70%)}
+@keyframes sk-geser{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes muncul{from{opacity:0}to{opacity:1}}
+
+/* 1. Dasar kilau: blok kerangka buatan JS (.sk) + semua teks placeholder bawaan HTML selama memuat */
+.sk,.bars i.sk,
+:is(.memuat,.gagal) :is([data-isi],[data-tentang],[data-mitra-info],[data-kontak]):not(:has(*)):not([data-isi=jumlah_keranjang],[data-isi=total_pesanan],[data-isi=total_form]),
+:is(.memuat,.gagal) :is(ul,ol)[data-isi],
+:is(.memuat,.gagal) [data-tentang=paragraf] p,
+:is(.memuat,.gagal) .ph,:is(.memuat,.gagal) .pie:empty,
+:is(.memuat,.gagal) select:empty,:is(.memuat,.gagal) #tahun{
+  background:var(--sk-grad) 100% 0/200% 100%;
+  animation:sk-geser 1.5s linear infinite;
+  border-radius:6px;color:transparent!important;
+  user-select:none;pointer-events:none;
+}
+.sk{display:block}
+.sk::placeholder,:is(.memuat,.gagal) input::placeholder{color:transparent}
+:is(.memuat,.gagal) .sk,:is(.memuat,.gagal) :is(ul,ol)[data-isi]{list-style:none}
+
+/* 2. Bentuk menurut jenis elemen */
+:is(.memuat,.gagal) .stat b[data-isi]{display:block;width:min(70%,7rem);height:1.7rem;margin:.85rem 0 .55rem}
+:is(.memuat,.gagal) h1[data-isi]{display:block;width:min(80%,16em);height:.85em;margin:.175em 0}
+:is(.memuat,.gagal) .badge[data-isi]{min-width:6rem;border-radius:99px}
+:is(.memuat,.gagal) b[data-isi=total][style]{min-width:7rem}
+:is(.memuat,.gagal) input[data-isi]{border-color:transparent}
+:is(.memuat,.gagal) :is(p[data-isi],[data-tentang=paragraf] p,:is(ul,ol)[data-isi]){
+  /* paragraf & daftar = deretan garis, bukan satu balok besar */
+  -webkit-mask:repeating-linear-gradient(#000 0 .95em,transparent .95em 1.5em);
+  mask:repeating-linear-gradient(#000 0 .95em,transparent .95em 1.5em);border-radius:0;
+}
+:is(.memuat,.gagal) :is(ul,ol)[data-isi]{padding-left:0}
+:is(.memuat,.gagal) :is(ul,ol)[data-isi]:empty{min-height:4.5em}
+:is(.memuat,.gagal) [data-isi=dokumentasi]{display:none}
+:is(.memuat,.gagal) [data-kontak]{display:inline-block;min-width:7em;height:.9em;vertical-align:-1px}
+:is(.memuat,.gagal) footer [data-kontak]{background:rgba(255,255,255,.22);animation:none}
+:is(.memuat,.gagal) .pie:empty{aspect-ratio:1;border-radius:50%}
+:is(.memuat,.gagal) select:empty{min-height:40px;border-color:transparent;appearance:none}
+:is(.memuat,.gagal) #tahun{border-color:transparent;appearance:none;width:5rem}
+
+/* 3. Sebelum app.js sempat membuat kerangka, wadah daftar disembunyikan (tinggi tetap terjaga, tanpa teks palsu) */
+.memuat :is([data-daftar],[data-pratinjau],[data-grafik],[data-bulan],[data-legend]):not(.sk-siap){visibility:hidden}
+.memuat footer .wrap>div:not(:first-child):not(.sk-siap){visibility:hidden}
+.memuat-nav header.nav .wrap>a.btn[href="masuk.html"]{visibility:hidden} /* hindari kilasan "Masuk" bagi yang sudah login */
+
+/* 4. Potongan kerangka buatan JS */
+.sk-kartu{pointer-events:none}
+.sk-judul{height:1.05rem;width:70%;margin:.15rem 0 .55rem}
+.sk-teks{height:.8rem;width:45%}
+.sk-teks+.sk-teks{margin-top:.4rem;width:60%}
+.sk-badge{display:inline-block;width:4.5rem;height:1.1rem;border-radius:99px;margin-bottom:.45rem}
+.sk-h2{height:1.5rem;width:11rem;margin:28px 0 12px}
+.sk-h3{height:1.15rem;width:8rem;margin:12px 0 10px}
+.sk-sel{height:.85rem;width:75%}
+.sk-baris td:first-child .sk{width:45%}.sk-baris td:nth-child(even) .sk{width:55%}.sk-baris td.num .sk{margin-left:auto;width:60%}
+.sk-baris td{padding-top:14px;padding-bottom:14px}
+.sk-siap[aria-busy=true]{pointer-events:none}
+.bars i.sk{border-radius:3px 3px 0 0}
+
+/* 5. Kotak foto: kerangka saat memuat, ikon halus bila memang tidak ada foto, gambar muncul perlahan */
+.ph:not(:has(img)){font-size:0;color:transparent}
+.ph:not(:has(img))::after{content:"";width:34px;height:34px;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d9a82' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2.5'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='m21 16-5-5-8 8'/%3E%3C/svg%3E") center/contain no-repeat}
+:is(.memuat,.gagal) .ph::after,.ph.sk::after{display:none}
+:is(.memuat,.gagal) .ph{font-size:0}
+.ph img{opacity:0;transition:opacity .4s ease}.ph img.dimuat{opacity:1}
+.ph:has(img:not(.dimuat)){background:var(--sk-grad) 100% 0/200% 100%;animation:sk-geser 1.5s linear infinite}
+
+/* 6. Gagal memuat: kerangka diam + banner */
+.gagal .sk,.gagal :is([data-isi],[data-tentang],[data-mitra-info],[data-kontak],.ph,.pie,select,#tahun,ul,ol,p){animation:none}
+.muat-gagal{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.muat-gagal .btn{flex:none}
+
+/* 7. Transisi halus saat data menggantikan kerangka; tombol WhatsApp muncul lembut */
+@media(prefers-reduced-motion:no-preference){
+  html:not(.memuat,.gagal) :is([data-isi]:not([data-isi=jumlah_keranjang],[data-isi=baris_pesanan],[data-isi=total_pesanan]),[data-tentang],[data-daftar]>*,[data-pratinjau]>*,[data-kontak],.stat){animation:muncul .35s ease-out}
+  .wa-float{animation:muncul .4s ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+  .sk,.ph:has(img:not(.dimuat)),:is(.memuat,.gagal) :is([data-isi],[data-tentang],[data-mitra-info],[data-kontak],.ph,.pie,select,#tahun,ul,ol,p){animation:none!important}
+}

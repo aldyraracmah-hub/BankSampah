@@ -2,7 +2,7 @@
   "version": 2,
   "functions": {
     "index.js": {
-      "includeFiles": "{**/*.{html,css},js/app.js,routes/*.js,assets/*}"
+      "includeFiles": "{**/*.{html,css},js/*.js,routes/*.js,assets/*}"
     }
   }
 }

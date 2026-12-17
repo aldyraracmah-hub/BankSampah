@@ -1,6 +1,3 @@
-/* Bank Sampah Induk New Normal — penghubung halaman statis ke API.
- * Markup HTML tetap apa adanya (placeholder "[...]" menjadi isi awal); skrip ini hanya mengisinya
- * dengan data dari server, menangani formulir, dan mengatur status masuk di navigasi. */
 (() => {
   'use strict';
 
@@ -132,14 +129,82 @@
     }));
   }
 
-  function kontakFooter(situs) {
-    const peta = { '[NOMOR WA]': situs.wa, '[EMAIL]': situs.email, '[ALAMAT BANK SAMPAH]': situs.alamat, '[AKUN INSTAGRAM]': situs.instagram };
-    const w = document.createTreeWalker($('footer'), NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) {
-      for (const [kode, nilai] of Object.entries(peta)) {
-        if (nilai && n.nodeValue.includes(kode)) n.nodeValue = n.nodeValue.replace(kode, nilai);
-      }
+  // ── Kerangka pemuatan (skeleton) ─────────────────────────────────────
+  // HTML bawaan berisi teks contoh ("[000] kg", "[Nama kegiatan]") dan kartu palsu. css/boot.js menandai <html class="memuat">
+  // sebelum gambar pertama, sehingga teks itu tak pernah terlihat; di sini wadah daftar diganti kerangka yang
+  // bentuknya mirip hasil akhir. Setelah data tampil (atau gagal) selesaiMemuat() melepas tandanya.
+  const root = document.documentElement;
+  const kartuSk = (n, badge = false) => Array.from({ length: n }, () =>
+    `<div class="card sk-kartu" aria-hidden="true"><div class="ph sk"></div>${badge ? '<span class="sk sk-badge"></span>' : ''}<span class="sk sk-judul"></span><span class="sk sk-teks"></span><span class="sk sk-teks"></span></div>`).join('');
+  const KARTU_SK = { capaian: [6], tips: [6, true], mitra: [3], produk: [6] };
+  const tandai = (el) => { el.classList.add('sk-siap'); el.setAttribute('aria-busy', 'true'); };
+
+  function siapkanKerangka() {
+    if (!root.classList.contains('memuat')) return;
+    $$('[data-daftar]').forEach((el) => {
+      const jenis = el.dataset.daftar;
+      if (el.tagName === 'TABLE') {
+        const baris = $$('tr', el);
+        const kolom = (baris[0] && $$('th,td', baris[0]).length) || 1;
+        baris.slice(1).forEach((tr) => tr.remove()); // baris contoh & "Memuat…"
+        el.insertAdjacentHTML('beforeend', Array.from({ length: 5 }, () =>
+          `<tr class="sk-baris" aria-hidden="true">${'<td><span class="sk sk-sel"></span></td>'.repeat(kolom)}</tr>`).join(''));
+      } else if (jenis === 'kegiatan') {
+        el.innerHTML = `<span class="sk sk-h2"></span><div class="g3">${kartuSk(3)}</div>`;
+      } else if (KARTU_SK[jenis]) {
+        el.innerHTML = kartuSk(...KARTU_SK[jenis]);
+      } else return;
+      tandai(el);
+    });
+    const grafik = $('[data-grafik]'), bulan = $('[data-bulan]'), pratinjau = $('[data-pratinjau]'), legenda = $('[data-legend]');
+    if (grafik) { grafik.innerHTML = [38, 52, 44, 70, 58, 82, 64, 90, 60, 76, 48, 66].map((h) => `<i class="sk" style="height:${h}%"></i>`).join(''); tandai(grafik); }
+    if (bulan) { bulan.innerHTML = BULAN_PENDEK.map((b) => `<span>${b}</span>`).join(''); tandai(bulan); }
+    if (pratinjau) {
+      pratinjau.innerHTML = `<span class="sk sk-h3"></span><div class="g2" style="grid-template-columns:repeat(2,180px)">${'<div><div class="ph sk"></div><span class="sk sk-judul"></span><span class="sk sk-teks"></span></div>'.repeat(2)}</div>`;
+      tandai(pratinjau);
     }
+    if (legenda) { legenda.innerHTML = '<li><span class="sk sk-teks" style="width:70%"></span></li>'.repeat(3); tandai(legenda); }
+  }
+
+  /** Lepas status memuat. gagal=true: data tak bisa dimuat → kerangka tetap (diam) + banner "Coba lagi". */
+  function selesaiMemuat(gagal = false) {
+    root.classList.remove('memuat', 'memuat-nav');
+    root.classList.toggle('gagal', gagal);
+    $$('[aria-busy]').forEach((e) => e.removeAttribute('aria-busy'));
+    const wrap = $('main .wrap');
+    if (gagal && wrap && !$('.muat-gagal')) {
+      wrap.insertAdjacentHTML('afterbegin', '<div class="err muat-gagal" role="alert"><span>Data belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.</span><button type="button" class="btn s">Coba lagi</button></div>');
+      $('.muat-gagal .btn').addEventListener('click', () => location.reload());
+    } else if (!gagal) $('.muat-gagal')?.remove();
+  }
+
+  // Foto muncul perlahan setelah selesai diunduh; foto rusak dibuang supaya ikon bawaan kotak foto yang tampil.
+  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('dimuat'); }, true);
+  document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.closest('.ph')) e.target.remove(); }, true);
+
+  // ── Kontak footer ────────────────────────────────────────────────────
+  const KONTAK = { '[NOMOR WA]': 'wa', '[EMAIL]': 'email', '[ALAMAT BANK SAMPAH]': 'alamat', '[AKUN INSTAGRAM]': 'instagram' };
+  const POLA_KONTAK = /(\[NOMOR WA\]|\[EMAIL\]|\[ALAMAT BANK SAMPAH\]|\[AKUN INSTAGRAM\])/;
+
+  /** Bungkus tiap placeholder kontak dalam <span data-kontak> agar bisa jadi kerangka lalu diisi. */
+  function siapkanFooter() {
+    const footer = $('footer');
+    if (!footer) return;
+    const w = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT), simpul = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (POLA_KONTAK.test(n.nodeValue)) simpul.push(n);
+    simpul.forEach((n) => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(POLA_KONTAK).forEach((bagian) => {
+        if (!bagian) return;
+        if (KONTAK[bagian]) { const sp = document.createElement('span'); sp.dataset.kontak = KONTAK[bagian]; sp.textContent = bagian; frag.append(sp); } else frag.append(bagian);
+      });
+      n.replaceWith(frag);
+    });
+    $$('.wrap > div', footer).forEach((d) => d.classList.add('sk-siap'));
+  }
+
+  function kontakFooter(situs) {
+    $$('[data-kontak]').forEach((el) => { el.textContent = situs[el.dataset.kontak] || '–'; });
   }
 
   /** Tombol melayang: membuka WhatsApp pemilik dengan pesan awal tentang bank sampah. */
@@ -168,10 +233,12 @@
 
   async function tentang() {
     const t = await api('/api/tentang');
-    if (!t) return; // belum diisi pemilik: placeholder bawaan tetap tampil
-    if (t.paragraf.length) $('[data-tentang="paragraf"]').innerHTML = t.paragraf.map((p) => `<p>${esc(p)}</p>`).join('');
-    ['visi', 'misi', 'lokasi_jam'].forEach((k) => { if (t[k]) $(`[data-tentang="${k}"]`).textContent = t[k]; });
-    gambar($('[data-tentang="foto"]'), t.foto, 'Foto bank sampah');
+    const kosong = 'Belum diisi.';
+    $('[data-tentang="paragraf"]').innerHTML = t?.paragraf?.length
+      ? t.paragraf.map((p) => `<p>${esc(p)}</p>`).join('')
+      : '<p>Informasi tentang bank sampah ini akan segera tersedia.</p>';
+    ['visi', 'misi', 'lokasi_jam'].forEach((k) => { $(`[data-tentang="${k}"]`).textContent = t?.[k] || kosong; });
+    gambar($('[data-tentang="foto"]'), t?.foto, 'Foto bank sampah');
   }
 
   async function kegiatan() {
@@ -348,6 +415,8 @@
       cb.addEventListener('change', () => { sinkron(); if (cb.checked) n.focus(); else { n.value = ''; $$('input,select', sub).forEach((x) => { x.value = ''; }); } total(); });
       n.addEventListener('input', () => { if (parseFloat(n.value) > 0 && !cb.checked) { cb.checked = true; sinkron(); } total(); });
     });
+
+    total();
 
     // 2. cara setor: "Dijemput" hanya aktif bila alamat berada di area penjemputan
     const pakai = f.elements.pakai_akun;
@@ -1159,7 +1228,8 @@
     legenda.innerHTML = irisan.map((d) => `<li class="j-${esc(d.jenis)}"><span class="sw"></span>${esc(jenisTampil(d.jenis))}<b>${angka.format(d.persen)}%</b></li>`).join('');
   }
 
-  async function kerjaSama(saya) {
+  async function kerjaSama() {
+    const pStatus = api('/api/mitra/saya').catch(() => ({ masuk: false })); // diminta bersamaan dengan daftar mitra
     const daftar = await api('/api/mitra');
     $('[data-daftar="mitra"]').innerHTML = daftar.length
       ? daftar.map((m) => `<a class="card" href="detail-kerja-sama.html?id=${m.id}">${ph(m.foto, m.nama)}${m.bidang ? `<span class="badge">${esc(m.bidang)}</span>` : ''}<h3>${esc(m.nama)}</h3><small>${m.terakhir ? `Terakhir menyetor ${tgl(m.terakhir)}` : 'Belum ada setoran'}<br>${angka.format(m.persen)}% dari seluruh sampah</small></a>`).join('')
@@ -1170,8 +1240,8 @@
     const galat = $('.err', f), sukses = $('.ok', f);
     const unggah = zonaUnggah($('.drop', f), { onError: (t) => pesan(galat, t) });
 
-    async function tampilkan() {
-      const s = await api('/api/mitra/saya').catch(() => ({ masuk: false }));
+    async function tampilkan(minta = api('/api/mitra/saya').catch(() => ({ masuk: false }))) {
+      const s = await minta;
       f.hidden = true; tombolMasuk.hidden = true;
       if (!s.masuk) {
         info.textContent = 'Untuk mendaftar sebagai mitra, masuk atau buat akun pengguna terlebih dahulu.';
@@ -1205,7 +1275,7 @@
       } catch (er) { pesan(galat, er.message); }
       tombol.disabled = false;
     });
-    await tampilkan();
+    await tampilkan(pStatus);
   }
 
   async function detailKerjaSama() {
@@ -1275,23 +1345,40 @@
   const TERLINDUNGI = new Set(['beranda-pengguna.html', 'beranda-pemilik.html', 'detail-setoran.html', 'nasabah.html',
     'kelola-kegiatan.html', 'kelola-capaian.html', 'kelola-tips.html', 'kelola-produk.html', 'kelola-mitra.html', 'edit-tentang.html']);
 
+  // Halaman publik yang tidak membaca `saya`/`situs` boleh mengambil datanya bersamaan dengan /api/saya & /api/situs
+  // (sebelumnya tiga permintaan berurutan: saya → situs → data halaman).
+  const BUTUH_ARGUMEN = new Set(['harga-sampah.html', 'penjualan.html']);
+
   async function mulai() {
     const nama = location.pathname.split('/').pop() || 'index.html';
+    const halaman = HALAMAN[nama];
+    let pindah = false, gagal = false;
+    siapkanFooter();
+    siapkanKerangka();
     hubungkanLabel();
     menuRingkas();
-    let saya = { masuk: false };
-    try { saya = await api('/api/saya'); } catch { /* tampilan publik tetap jalan */ }
-    if (TERLINDUNGI.has(nama) && !saya.masuk) return void (location.href = 'masuk.html');
+    try {
+      const pSaya = api('/api/saya').catch(() => ({ masuk: false })); // tampilan publik tetap jalan
+      const pSitus = api('/api/situs').catch(() => ({}));
+      const jalankan = (...arg) => (async () => halaman?.(...arg))().then(() => null, (e) => e);
+      const paralel = halaman && !TERLINDUNGI.has(nama) && !BUTUH_ARGUMEN.has(nama);
+      const pHalaman = paralel ? jalankan() : null;
 
-    navigasi(saya);
-    const situs = await api('/api/situs').catch(() => ({}));
-    kontakFooter(situs);
-    tombolWa(situs, saya);
-    if (!TERLINDUNGI.has(nama) && saya.peran !== 'pemilik') fetch('/api/kunjungan', { method: 'POST', credentials: 'same-origin', keepalive: true }).catch(() => {});
+      const saya = await pSaya;
+      if (TERLINDUNGI.has(nama) && !saya.masuk) { pindah = true; location.href = 'masuk.html'; return; }
+      navigasi(saya);
+      root.classList.remove('memuat-nav');
 
-    try { await HALAMAN[nama]?.(saya, situs); } catch (e) {
-      if (e.status === 401) location.href = 'masuk.html';
-      else console.warn('Gagal memuat data halaman:', e.message);
+      const situs = await pSitus;
+      kontakFooter(situs);
+      tombolWa(situs, saya);
+      if (!TERLINDUNGI.has(nama) && saya.peran !== 'pemilik') fetch('/api/kunjungan', { method: 'POST', credentials: 'same-origin', keepalive: true }).catch(() => {});
+
+      const galat = paralel ? await pHalaman : await jalankan(saya, situs);
+      if (galat?.status === 401) { pindah = true; location.href = 'masuk.html'; return; }
+      if (galat) { console.warn('Gagal memuat data halaman:', galat.message); gagal = true; }
+    } finally {
+      if (!pindah) selesaiMemuat(gagal); // saat berpindah halaman, jangan perlihatkan placeholder sekilas
     }
   }
   mulai();
