@@ -149,9 +149,36 @@ router.get('/produk', bungkus(async (_req, res) => {
   res.json(rows);
 }));
 
+// Program donasi (berbeda dari kegiatan): hanya yang aktif. target kosong = tanpa target; terkumpul dicatat manual oleh pemilik.
+router.get('/donasi', bungkus(async (_req, res) => {
+  const { rows } = await db.query(
+    'SELECT id, nama, foto, target, terkumpul, pilihan FROM donasi_program WHERE aktif ORDER BY dibuat_pada DESC, id DESC');
+  res.json(rows);
+}));
+
+router.get('/donasi/:id', bungkus(async (req, res) => {
+  const { rows } = await db.query(
+    'SELECT id, nama, deskripsi, foto, target, terkumpul, pilihan FROM donasi_program WHERE id = $1 AND aktif', [idParam(req.params.id)]);
+  if (!rows[0]) throw new GalatHttp(404, 'Program donasi tidak ditemukan.');
+  res.json(rows[0]);
+}));
+
+// Logo mitra & pendukung untuk beranda: hanya yang aktif.
+router.get('/pendukung', bungkus(async (_req, res) => {
+  const { rows } = await db.query('SELECT id, nama, kategori, foto FROM pendukung WHERE aktif ORDER BY urutan, id');
+  res.json(rows);
+}));
+
 router.get('/tentang', bungkus(async (_req, res) => {
   const { rows } = await db.query('SELECT paragraf, foto, visi, misi, lokasi_jam FROM tentang WHERE id = 1');
   res.json(rows[0] || null);
+}));
+
+// Logo mitra & pendukung di beranda: hanya yang ditampilkan (aktif), terurut per kelompok lalu urutan.
+// Dikelola pemilik lewat /api/pemilik/pendukung (halaman Kelola Mitra & Pendukung).
+router.get('/pendukung', bungkus(async (_req, res) => {
+  const { rows } = await db.query('SELECT id, nama, kategori, foto FROM pendukung WHERE aktif ORDER BY kategori, urutan, id');
+  res.json(rows);
 }));
 
 module.exports = router;

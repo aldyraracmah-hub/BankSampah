@@ -174,6 +174,7 @@ const KOLOM = {
   },
   daftar:  (v, k) => daftarTeks(v, { panjang: k.panjang || 1000 }),
   bool:    (v) => (v === undefined ? undefined : v === true || ['true', '1', 'on'].includes(v)),
+  pilih:   (v, k) => { if (!k.nilai.includes(v)) throw new GalatHttp(400, `${k.label || k.k} tidak valid.`); return v; },
 };
 
 function bacaKolom(body, kolom, { parsial }) {
@@ -297,6 +298,38 @@ router.post('/pemilik/produk/:id/stok', bungkus(async (req, res) => {
     throw new GalatHttp(ada.rowCount ? 409 : 404, ada.rowCount ? 'Stok tidak boleh kurang dari 0.' : 'Barang tidak ditemukan.');
   }
   res.json({ stok: r.stok });
+}));
+
+// ── Donasi: program yang bisa didukung (berbeda dari kegiatan) ──────────
+// target kosong = tanpa target (∞); terkumpul dicatat manual oleh pemilik (situs tidak memproses pembayaran).
+sumber('donasi', { tabel: 'donasi_program', kolom: [
+  { k: 'nama', tipe: 'teks', wajib: true, label: 'Nama program' },
+  { k: 'deskripsi', tipe: 'teks', maks: 5000 },
+  { k: 'target', tipe: 'int', min: 1, maks: 1_000_000_000_000, label: 'Target dana' },
+  { k: 'terkumpul', tipe: 'int', min: 0, maks: 1_000_000_000_000, label: 'Dana terkumpul', bawaan: 0 },
+  { k: 'pilihan', tipe: 'bool', bawaan: false },
+  { k: 'aktif', tipe: 'bool', bawaan: true },
+] });
+
+// Daftar lengkap untuk pemilik (termasuk yang disembunyikan)
+router.get('/pemilik/donasi', bungkus(async (_req, res) => {
+  const { rows } = await db.query(
+    'SELECT id, nama, deskripsi, foto, target, terkumpul, pilihan, aktif FROM donasi_program ORDER BY dibuat_pada DESC, id DESC');
+  res.json(rows);
+}));
+
+// ── Mitra & pendukung: logo di beranda (terpisah dari permohonan kerja sama) ──
+sumber('pendukung', { tabel: 'pendukung', kolom: [
+  { k: 'nama', tipe: 'teks', wajib: true, maks: 150, label: 'Nama mitra' },
+  { k: 'kategori', tipe: 'pilih', nilai: ['pemerintah', 'perusahaan', 'lembaga', 'pendidikan', 'media'], label: 'Kelompok' },
+  { k: 'urutan', tipe: 'int', min: 0, maks: 9999, label: 'Urutan', bawaan: 0 },
+  { k: 'aktif', tipe: 'bool', bawaan: true },
+] });
+
+// Daftar lengkap untuk pemilik (termasuk yang disembunyikan)
+router.get('/pemilik/pendukung', bungkus(async (_req, res) => {
+  const { rows } = await db.query('SELECT id, nama, kategori, foto, urutan, aktif FROM pendukung ORDER BY kategori, urutan, id');
+  res.json(rows);
 }));
 
 // ── Tentang Kami (satu baris) ───────────────────────────────────────────

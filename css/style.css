@@ -85,7 +85,7 @@ body:has(.wa-float) footer{padding-bottom:72px}
 .nav ul{gap:14px;margin:0;font-size:.82rem}
 .nav .wrap>.btn,.nav .user{flex:none}
 .nav-toggle{display:none;flex:none;background:#fff;border:1.5px solid var(--g);color:var(--gd);border-radius:10px;padding:8px 14px;font:600 .85rem inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
-@media(max-width:1339px){
+@media(max-width:1099px){
   .nav .wrap{flex-wrap:wrap;height:auto;min-height:64px;padding:10px 24px;gap:10px 14px}
   .nav-toggle{display:inline-block;margin-left:auto;order:2}
   .nav .wrap>.btn,.nav .user{order:3}
@@ -155,6 +155,69 @@ details p{font-size:.8rem;max-width:46ch;white-space:pre-line}
 .cart-item-ctrl{display:flex;align-items:center;gap:6px;flex:none}
 .cart-foot{border-top:1px solid var(--bd);padding-top:12px}
 .cart-foot label{display:block;font-size:.75rem;font-weight:600;margin:8px 0 4px}
+/* ── Donasi: program pilihan, daftar program, bilah progres ── */
+.bar{height:10px;border-radius:99px;background:#e6e8ea;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--or)}
+.bar.tanpa i{width:100%;background:repeating-linear-gradient(135deg,var(--or) 0 8px,#f9b676 8px 16px)}
+.dana{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.dana b{font-size:1rem;color:var(--tx)}
+.dana .tak{font-size:1.2rem;font-weight:700;color:var(--mu);line-height:1}
+.donasi-kartu h3{font-size:1rem;line-height:1.35}
+.donasi-geser{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.donasi-geser>*{flex:0 0 min(78%,280px);scroll-snap-align:start}
+.donasi-alat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 16px}
+.donasi-alat[hidden]{display:none}
+.donasi-alat select{width:auto;min-width:150px}
+.donasi-alat .btn{margin-left:auto}
+.donasi-daftar{display:grid;gap:16px}
+.donasi-daftar.grid{grid-template-columns:repeat(3,1fr)}
+.donasi-daftar.list .donasi-kartu{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:0 16px;align-items:center}
+.donasi-daftar.list .donasi-kartu .ph{grid-row:1/span 3;align-self:stretch;margin-bottom:0;aspect-ratio:auto;min-height:120px}
+@media(max-width:760px){.donasi-daftar.grid{grid-template-columns:1fr}.donasi-daftar.list .donasi-kartu{grid-template-columns:minmax(0,40%) minmax(0,1fr)}}
+/* ── Menu utama: kelompok dropdown (disusun js/app.js → kelompokkanMenu) ── */
+.nav-tunggu header.nav nav ul{visibility:hidden}
+.nav .grup{position:relative}
+.nav .grup-btn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.nav .grup-btn:hover,.nav .grup.buka>.grup-btn{color:var(--g)}
+.nav .grup.aktif>.grup-btn{color:var(--g);font-weight:600;border-bottom:2px solid var(--g)}
+.nav .panah{width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.nav .grup.buka .panah{transform:rotate(225deg) translateY(-2px)}
+.nav ul.submenu{display:none;position:absolute;top:calc(100% + 14px);left:-14px;min-width:230px;flex-direction:column;gap:0;margin:0;padding:6px;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:60;font-size:.85rem}
+.nav .grup.buka>ul.submenu{display:flex}
+.nav .submenu::before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px}
+.nav .submenu li a{display:block;padding:9px 12px;border-radius:6px;border-bottom:0}
+.nav .submenu li a:hover{background:var(--tint)}
+.nav .submenu li a[aria-current]{background:var(--tint);color:var(--g);font-weight:600;border-bottom:0}
+.nav li.nav-donasi a{border:1.5px solid var(--or);color:var(--or);border-radius:99px;padding:4px 14px;font-weight:600}
+.nav li.nav-donasi a:hover{background:var(--or);color:#fff}
+.nav li.nav-donasi a[aria-current]{background:var(--or);color:#fff;border-bottom:1.5px solid var(--or)}
+@media(max-width:1099px){
+  /* di menu hamburger: kelompok jadi akordeon */
+  .nav .grup-btn{display:flex;width:100%;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--bd);font-size:.9rem}
+  .nav .grup.aktif>.grup-btn{border-bottom:1px solid var(--bd);border-left:3px solid var(--g);padding-left:10px}
+  .nav ul.submenu{position:static;min-width:0;padding:0 0 0 14px;border:0;border-radius:0;box-shadow:none;background:none;font-size:.9rem}
+  .nav .submenu::before{display:none}
+  .nav .submenu li a{padding:12px 4px;border-radius:0;border-bottom:1px solid var(--bd)}
+  .nav .submenu li a[aria-current]{background:none;border-left:3px solid var(--g);padding-left:10px;border-bottom:1px solid var(--bd)}
+  .nav li.nav-donasi a{display:block;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:12px 4px}
+  .nav li.nav-donasi a:hover{background:none;color:var(--or)}
+  .nav li.nav-donasi a[aria-current]{background:none;color:var(--or);border-left:3px solid var(--or);padding-left:10px;border-bottom:1px solid var(--bd)}
+}
+/* ── Pendukung: dinding logo di beranda ── */
+#bagian-pendukung h3{font-size:1rem;color:var(--gd);text-align:center;margin:32px 0 14px}
+#bagian-pendukung h3:first-child{margin-top:24px}
+.logo-grid{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.logo-item{flex:0 1 160px;height:92px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:14px 16px;background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.logo-item img{max-width:100%;max-height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .4s ease}
+.logo-item img.dimuat{opacity:1}
+.logo-item:has(img:not(.dimuat)){background:var(--sk-grad) 100% 0/200% 100%;animation:sk-geser 1.5s linear infinite}
+.logo-item span{font-size:.8rem;font-weight:600;color:var(--gd);text-align:center;line-height:1.3;overflow-wrap:anywhere}
+/* kerangka judul kelompok: di tengah dan sejajar dengan judul aslinya */
+.center .sk-h2,.center .sk-h3{margin-left:auto;margin-right:auto}
+#bagian-pendukung .sk-h3{margin-top:24px;margin-bottom:14px}
+@media(max-width:560px){.logo-item{flex-basis:calc(50% - 6px);height:80px}}
+@media(prefers-reduced-motion:reduce){.logo-item:has(img:not(.dimuat)){animation:none}}
+.bagian-kosong{margin:16px 0 0}
 
 /* ── Status memuat: kerangka (skeleton) menggantikan teks placeholder ──────────────────────────
  * <html class="memuat"> dipasang js/boot.js sebelum gambar pertama; js/app.js melepasnya setelah data tampil.

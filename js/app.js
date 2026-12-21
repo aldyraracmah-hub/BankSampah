@@ -99,6 +99,72 @@
     });
   }
 
+  /**
+   * Kelompokkan tautan menu utama ke dalam dropdown. Markup tiap halaman tetap berupa daftar tautan biasa (satu per halaman);
+   * susunan kelompoknya didefinisikan di sini, jadi menambah halaman cukup mengubah MENU. Tautan yang belum terdaftar di
+   * MENU ditaruh di paling akhir sebagai tautan biasa.
+   */
+  const MENU = [
+    { href: 'index.html' },
+    { judul: 'Tentang', isi: ['tentang-kami.html', 'kegiatan.html', 'capaian.html'] },
+    { judul: 'Layanan', isi: ['harga-sampah.html', 'penjualan.html', 'kerja-sama.html'] },
+    { judul: 'Belajar', isi: ['tips-pengolahan.html', 'pelatihan-edukasi.html'] },
+    { href: 'donasi.html', kelas: 'nav-donasi' },
+  ];
+
+  function kelompokkanMenu() {
+    try {
+      const ul = $('header.nav nav ul');
+      if (!ul) return;
+      const sisa = new Map($$(':scope > li', ul).map((li) => [$('a', li)?.getAttribute('href'), li]));
+      const ambil = (href) => { const li = sisa.get(href); sisa.delete(href); return li; };
+      const baru = document.createDocumentFragment();
+      MENU.forEach((m) => {
+        if (m.href) {
+          const li = ambil(m.href);
+          if (li) { if (m.kelas) li.classList.add(m.kelas); baru.append(li); }
+          return;
+        }
+        const anak = m.isi.map(ambil).filter(Boolean);
+        if (!anak.length) return;
+        const id = `menu-${m.judul.toLowerCase()}`;
+        const li = document.createElement('li');
+        li.className = 'grup';
+        if (anak.some((a) => $('a[aria-current]', a))) li.classList.add('aktif');
+        const tombol = document.createElement('button');
+        tombol.type = 'button';
+        tombol.className = 'grup-btn';
+        tombol.setAttribute('aria-expanded', 'false');
+        tombol.setAttribute('aria-controls', id);
+        tombol.innerHTML = `${esc(m.judul)}<span class="panah" aria-hidden="true"></span>`;
+        const sub = document.createElement('ul');
+        sub.className = 'submenu';
+        sub.id = id;
+        sub.append(...anak);
+        li.append(tombol, sub);
+        baru.append(li);
+      });
+      sisa.forEach((li) => baru.append(li));
+      ul.replaceChildren(baru);
+
+      const grup = $$('.grup', ul);
+      const lebar = matchMedia('(min-width:1100px) and (hover:hover)'); // layar lebar + mouse: buka dengan hover
+      const tutup = (g) => { g.classList.remove('buka'); $('.grup-btn', g).setAttribute('aria-expanded', 'false'); };
+      const buka = (g) => { grup.forEach((x) => x !== g && tutup(x)); g.classList.add('buka'); $('.grup-btn', g).setAttribute('aria-expanded', 'true'); };
+      grup.forEach((g) => {
+        let jeda;
+        $('.grup-btn', g).addEventListener('click', () => (lebar.matches || !g.classList.contains('buka') ? buka(g) : tutup(g)));
+        g.addEventListener('keydown', (e) => { if (e.key === 'Escape' && g.classList.contains('buka')) { tutup(g); $('.grup-btn', g).focus(); } });
+        g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget)) tutup(g); });
+        g.addEventListener('mouseenter', () => { if (lebar.matches) { clearTimeout(jeda); buka(g); } });
+        g.addEventListener('mouseleave', () => { if (lebar.matches) jeda = setTimeout(() => tutup(g), 150); });
+      });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.grup')) grup.forEach(tutup); });
+    } finally {
+      root.classList.remove('nav-tunggu');
+    }
+  }
+
   /** Hubungkan <label> dengan kontrol yang langsung mengikutinya (markup asli belum memakai for/id). */
   function hubungkanLabel() {
     let n = 0;
@@ -136,7 +202,7 @@
   const root = document.documentElement;
   const kartuSk = (n, badge = false) => Array.from({ length: n }, () =>
     `<div class="card sk-kartu" aria-hidden="true"><div class="ph sk"></div>${badge ? '<span class="sk sk-badge"></span>' : ''}<span class="sk sk-judul"></span><span class="sk sk-teks"></span><span class="sk sk-teks"></span></div>`).join('');
-  const KARTU_SK = { capaian: [6], tips: [6, true], mitra: [3], produk: [6] };
+  const KARTU_SK = { capaian: [6], tips: [6, true], mitra: [3], produk: [6], 'donasi-pilihan': [3], 'donasi-daftar': [4] };
   const tandai = (el) => { el.classList.add('sk-siap'); el.setAttribute('aria-busy', 'true'); };
 
   function siapkanKerangka() {
@@ -149,6 +215,8 @@
         baris.slice(1).forEach((tr) => tr.remove()); // baris contoh & "Memuat…"
         el.insertAdjacentHTML('beforeend', Array.from({ length: 5 }, () =>
           `<tr class="sk-baris" aria-hidden="true">${'<td><span class="sk sk-sel"></span></td>'.repeat(kolom)}</tr>`).join(''));
+      } else if (jenis === 'pendukung') {
+        el.innerHTML = `<div aria-hidden="true"><span class="sk sk-h3"></span><ul class="logo-grid">${'<li class="logo-item sk"></li>'.repeat(6)}</ul></div>`;
       } else if (jenis === 'kegiatan') {
         el.innerHTML = `<span class="sk sk-h2"></span><div class="g3">${kartuSk(3)}</div>`;
       } else if (KARTU_SK[jenis]) {
@@ -179,8 +247,19 @@
   }
 
   // Foto muncul perlahan setelah selesai diunduh; foto rusak dibuang supaya ikon bawaan kotak foto yang tampil.
+  // Logo pendukung yang rusak diganti nama lembaganya (dari alt). Ditangani di sini (satu pendengar untuk seluruh halaman)
+  // supaya tidak ada celah waktu antara gambar dibuat dan pendengar dipasang.
   document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('dimuat'); }, true);
-  document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.closest('.ph')) e.target.remove(); }, true);
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img.tagName !== 'IMG') return;
+    if (img.closest('.ph')) img.remove();
+    else if (img.closest('.logo-item')) {
+      const nama = document.createElement('span');
+      nama.textContent = img.alt;
+      img.replaceWith(nama);
+    }
+  }, true);
 
   // ── Kontak footer ────────────────────────────────────────────────────
   const KONTAK = { '[NOMOR WA]': 'wa', '[EMAIL]': 'email', '[ALAMAT BANK SAMPAH]': 'alamat', '[AKUN INSTAGRAM]': 'instagram' };
@@ -226,9 +305,42 @@
   }
 
   // ── Halaman publik ───────────────────────────────────────────────────
+  const KELOMPOK_PENDUKUNG = [
+    ['pemerintah', 'Kementerian & Pemerintah'], ['perusahaan', 'Perusahaan & Yayasan'], ['lembaga', 'Lembaga & Organisasi'],
+    ['pendidikan', 'Kampus & Sekolah'], ['media', 'Media Partner'],
+  ];
+  const NAMA_KELOMPOK = Object.fromEntries(KELOMPOK_PENDUKUNG);
+
+  const logoPendukung = (p) =>
+    `<li class="logo-item" title="${esc(p.nama)}">${p.foto
+      ? `<img src="${esc(p.foto)}" alt="${esc(p.nama)}" loading="lazy" decoding="async">`
+      : `<span>${esc(p.nama)}</span>`}</li>`;
+
+  /**
+   * Dinding logo pendukung di beranda, per kelompok (urutan kelompok tetap; urutan di dalam kelompok dari server).
+   * Kelompok tanpa anggota tidak ditampilkan; kategori yang tak dikenal dikumpulkan di "Lainnya".
+   * Tanpa data sama sekali, seluruh bagian disembunyikan.
+   */
+  function tampilkanPendukung(daftar) {
+    const bagian = $('#bagian-pendukung');
+    if (!bagian) return;
+    const semua = Array.isArray(daftar) ? daftar : [];
+    const kelompok = KELOMPOK_PENDUKUNG.map(([kunci, judul]) => [judul, semua.filter((p) => p.kategori === kunci)]);
+    kelompok.push(['Lainnya', semua.filter((p) => !NAMA_KELOMPOK[p.kategori])]);
+    const tampil = kelompok.filter(([, anggota]) => anggota.length);
+    bagian.hidden = !tampil.length;
+    $('[data-daftar="pendukung"]', bagian).innerHTML = tampil.map(([judul, anggota]) =>
+      `<h3>${esc(judul)}</h3><ul class="logo-grid" aria-label="${esc(judul)}">${anggota.map(logoPendukung).join('')}</ul>`).join('');
+  }
+
   async function beranda() {
-    const r = await api('/api/ringkasan');
+    // Pendukung bersifat tambahan: bila gagal dimuat, statistik tetap tampil.
+    const [r, pendukung] = await Promise.all([
+      api('/api/ringkasan'),
+      api('/api/pendukung').catch(() => []),
+    ]);
     ['total', 'plastik', 'kertas', 'logam_kaca'].forEach((k) => isi(k, kg(r[k])));
+    tampilkanPendukung(pendukung);
   }
 
   async function tentang() {
@@ -243,10 +355,20 @@
 
   async function kegiatan() {
     const grup = await api('/api/kegiatan');
-    $('[data-daftar="kegiatan"]').innerHTML = grup.length
-      ? grup.map((g) => `<h2 class="mt" style="margin-top:28px;margin-bottom:12px">${bulanLabel(g.bulan)}</h2><div class="g3">${g.item.map((k) =>
-        `<a class="card" href="detail-kegiatan.html?id=${k.id}">${ph(k.foto, k.nama)}<h3>${esc(k.nama)}</h3><small>${tgl(k.tanggal)}</small></a>`).join('')}</div>`).join('')
-      : '<p>Belum ada kegiatan.</p>';
+    const wadah = $('[data-daftar="kegiatan"]'), cari = $('#cari-kegiatan');
+    function render() {
+      const kata = cari.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      // dicocokkan ke nama dan tanggal (mis. "20 Desember 2026"), jadi nama bulan atau tahun juga bisa dicari
+      const hasil = grup
+        .map((g) => ({ ...g, item: g.item.filter((k) => { const t = `${k.nama} ${tgl(k.tanggal)}`.toLowerCase(); return kata.every((x) => t.includes(x)); }) }))
+        .filter((g) => g.item.length);
+      wadah.innerHTML = hasil.length
+        ? hasil.map((g) => `<h2 class="mt" style="margin-top:28px;margin-bottom:12px">${bulanLabel(g.bulan)}</h2><div class="g3">${g.item.map((k) =>
+          `<a class="card" href="detail-kegiatan.html?id=${k.id}">${ph(k.foto, k.nama)}<h3>${esc(k.nama)}</h3><small>${tgl(k.tanggal)}</small></a>`).join('')}</div>`).join('')
+        : `<p>${grup.length ? 'Tidak ada kegiatan yang cocok dengan pencarian.' : 'Belum ada kegiatan.'}</p>`;
+    }
+    cari.addEventListener('input', render);
+    render();
   }
 
   async function detailKegiatan() {
@@ -1333,6 +1455,107 @@
     await muat();
   }
 
+  // ── Pelatihan dan Edukasi: formulir pengajuan, dikirim ke pemilik lewat WhatsApp ──
+  function pelatihanEdukasi(_saya, situs) {
+    const f = $('#form-pelatihan'), galat = $('.err', f), sukses = $('.ok', f);
+    const lain = $('[data-lain]', f), lainInput = f.elements.jenis_lain;
+    f.elements.jenis.addEventListener('change', () => {
+      lain.hidden = f.elements.jenis.value !== 'lain';
+      if (lain.hidden) lainInput.value = ''; else lainInput.focus();
+    });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      pesan(galat, ''); pesan(sukses, '');
+      const orang = Math.floor(Number(f.elements.jumlah_orang.value));
+      const jam = Number(f.elements.jumlah_jam.value);
+      const pilihan = f.elements.jenis.value;
+      const jenis = pilihan === 'lain' ? lainInput.value.trim() : pilihan;
+      const konsumsi = f.elements.konsumsi.value;
+      if (!(orang >= 1)) return pesan(galat, 'Isi jumlah peserta (minimal 1 orang).');
+      if (!(jam > 0)) return pesan(galat, 'Isi lama pelatihan dalam jam.');
+      if (!pilihan) return pesan(galat, 'Pilih jenis pelatihan.');
+      if (!jenis) return pesan(galat, 'Tulis jenis pelatihan yang kamu inginkan.');
+      if (!konsumsi) return pesan(galat, 'Pilih konsumsi.');
+      if (!situs.wa_chat) return pesan(galat, 'Nomor WhatsApp pemilik belum diatur, pengajuan belum bisa dikirim.');
+      const teks = `Halo ${NAMA_SITUS}, saya ingin mengajukan pelatihan dan edukasi:\n\nJumlah peserta: ${angka.format(orang)} orang\nLama pelatihan: ${angka.format(jam)} jam\nJenis pelatihan: ${jenis}\nKonsumsi: ${konsumsi}\n\nMohon informasi mengenai jadwal dan biayanya. Terima kasih.`;
+      window.open(`https://wa.me/${situs.wa_chat}?text=${encodeURIComponent(teks)}`, '_blank', 'noopener');
+      pesan(sukses, 'WhatsApp dibuka dengan pengajuanmu. Tekan kirim di WhatsApp untuk menyelesaikannya.');
+    });
+  }
+
+  // ── Donasi: program yang bisa didukung (berbeda dari kegiatan) ────────────────
+  const persenDonasi = (p) => (p.target ? (p.terkumpul / p.target) * 100 : null);
+  const barDonasi = (p) => {
+    const pr = persenDonasi(p);
+    return pr == null
+      ? '<div class="bar tanpa" aria-hidden="true"><i></i></div>'
+      : `<div class="bar" role="progressbar" aria-label="Dana terkumpul" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, Math.round(pr))}"><i style="width:${Math.min(100, pr).toFixed(1)}%"></i></div>`;
+  };
+  const danaDonasi = (p) => `<div class="dana"><b>${rupiah(p.terkumpul)}</b>${p.target
+    ? `<small>dari ${rupiah(p.target)} · ${angka.format(Math.floor(persenDonasi(p)))}%</small>`
+    : '<span class="tak" role="img" aria-label="Tanpa target">∞</span>'}</div>`;
+  const kartuDonasi = (p) => `<a class="card donasi-kartu" href="bayar-donasi.html?id=${p.id}">${ph(p.foto, p.nama, 'Foto program')}<h3>${esc(p.nama)}</h3>${barDonasi(p)}${danaDonasi(p)}</a>`;
+
+  async function donasi() {
+    const semua = await api('/api/donasi');
+    const wadah = $('[data-daftar="donasi-daftar"]'), alat = $('.donasi-alat');
+    const filter = $('#filter-donasi'), urut = $('#urut-donasi'), tampilan = $('#tampilan-donasi');
+
+    const unggulan = semua.filter((p) => p.pilihan);
+    $('#bagian-pilihan').hidden = !unggulan.length;
+    $('[data-daftar="donasi-pilihan"]').innerHTML = unggulan.map(kartuDonasi).join('');
+    alat.hidden = !semua.length;
+
+    const FILTER = { semua: () => true, pilihan: (p) => p.pilihan, target: (p) => !!p.target, tanpa: (p) => !p.target };
+    const URUT = {
+      terbaru: () => 0, // urutan dari server sudah terbaru dulu (sort stabil)
+      dana: (a, b) => b.terkumpul - a.terkumpul,
+      progres: (a, b) => (persenDonasi(b) ?? -1) - (persenDonasi(a) ?? -1),
+    };
+    function render() {
+      if (!semua.length) { wadah.innerHTML = '<p>Belum ada program donasi saat ini. Silakan cek kembali nanti.</p>'; return; }
+      const hasil = semua.filter(FILTER[filter.value]).sort(URUT[urut.value]);
+      wadah.innerHTML = hasil.length ? hasil.map(kartuDonasi).join('') : '<p>Tidak ada program yang cocok dengan filter.</p>';
+    }
+    [filter, urut].forEach((el) => el.addEventListener('change', render));
+    tampilan.addEventListener('click', () => {
+      const kotak = wadah.classList.toggle('grid');
+      wadah.classList.toggle('list', !kotak);
+      tampilan.textContent = kotak ? 'Tampilan daftar' : 'Tampilan kotak';
+    });
+    render();
+  }
+
+  // Halaman pembayaran: ringkasan program + (QR / rekening yang tertulis di HTML)
+  async function bayarDonasi() {
+    const id = idDariUrl();
+    if (!id) return void (location.href = 'donasi.html');
+    try {
+      const p = await api(`/api/donasi/${encodeURIComponent(id)}`);
+      document.title = `Donasi: ${p.nama} · ${NAMA_SITUS}`;
+      isi('nama', p.nama); isi('deskripsi', p.deskripsi || '');
+      gambar($('[data-isi="foto"]'), p.foto, p.nama);
+      $('[data-dana]').innerHTML = barDonasi(p) + danaDonasi(p);
+    } catch (e) { if (e.status === 404) tidakDitemukan('Program donasi tidak ditemukan.', 'donasi.html'); else throw e; }
+  }
+
+  const kelolaPendukung = () => kelola({
+    api: '/api/pemilik/pendukung', daftar: ambil('/api/pemilik/pendukung'),
+    detail: async (id, cache) => cache.find((r) => String(r.id) === String(id)),
+    baris: (r) => `<td>${r.foto ? `<img src="${esc(r.foto)}" alt="" style="height:32px;max-width:80px;object-fit:contain;display:block">` : '–'}</td>
+      <td>${esc(r.nama)}</td>
+      <td>${esc(NAMA_KELOMPOK[r.kategori] || r.kategori)}</td>
+      <td><span class="badge ${r.aktif ? '' : 'x'}">${r.aktif ? 'Tampil' : 'Disembunyikan'}</span></td>`,
+  });
+
+  const kelolaDonasi = () => kelola({
+    api: '/api/pemilik/donasi', daftar: ambil('/api/pemilik/donasi'),
+    detail: async (id, cache) => cache.find((r) => String(r.id) === String(id)),
+    baris: (r) => `<td>${esc(r.nama)}${r.pilihan ? '<br><span class="badge">Pilihan</span>' : ''}</td>
+      <td>${rupiah(r.terkumpul)}<br><small>${r.target ? `dari ${rupiah(r.target)}` : 'Tanpa target (∞)'}</small></td>
+      <td><span class="badge ${r.aktif ? '' : 'x'}">${r.aktif ? 'Tampil' : 'Disembunyikan'}</span></td>`,
+  });
+
   // ── Mulai ────────────────────────────────────────────────────────────
   const HALAMAN = {
     'index.html': beranda, 'tentang-kami.html': tentang, 'kegiatan.html': kegiatan, 'detail-kegiatan.html': detailKegiatan,
@@ -1340,14 +1563,16 @@
     'harga-sampah.html': hargaSampah, 'nasabah.html': nasabah, 'penjualan.html': produkPublik, 'kelola-kegiatan.html': kelolaKegiatan, 'kelola-capaian.html': kelolaCapaian,
     'kelola-tips.html': kelolaTips, 'kelola-produk.html': kelolaProduk, 'edit-tentang.html': editTentang,
     'kerja-sama.html': kerjaSama, 'detail-kerja-sama.html': detailKerjaSama, 'kelola-mitra.html': kelolaMitra,
+    'pelatihan-edukasi.html': pelatihanEdukasi,
+    'donasi.html': donasi, 'bayar-donasi.html': bayarDonasi, 'kelola-donasi.html': kelolaDonasi, 'kelola-pendukung.html': kelolaPendukung,
     'masuk.html': masuk, 'beranda-pengguna.html': berandaPengguna, 'beranda-pemilik.html': berandaPemilik, 'detail-setoran.html': detailSetoran,
   };
   const TERLINDUNGI = new Set(['beranda-pengguna.html', 'beranda-pemilik.html', 'detail-setoran.html', 'nasabah.html',
-    'kelola-kegiatan.html', 'kelola-capaian.html', 'kelola-tips.html', 'kelola-produk.html', 'kelola-mitra.html', 'edit-tentang.html']);
+    'kelola-kegiatan.html', 'kelola-capaian.html', 'kelola-tips.html', 'kelola-produk.html', 'kelola-mitra.html', 'kelola-donasi.html', 'kelola-pendukung.html', 'edit-tentang.html']);
 
   // Halaman publik yang tidak membaca `saya`/`situs` boleh mengambil datanya bersamaan dengan /api/saya & /api/situs
   // (sebelumnya tiga permintaan berurutan: saya → situs → data halaman).
-  const BUTUH_ARGUMEN = new Set(['harga-sampah.html', 'penjualan.html']);
+  const BUTUH_ARGUMEN = new Set(['harga-sampah.html', 'penjualan.html', 'pelatihan-edukasi.html']);
 
   async function mulai() {
     const nama = location.pathname.split('/').pop() || 'index.html';
@@ -1356,6 +1581,7 @@
     siapkanFooter();
     siapkanKerangka();
     hubungkanLabel();
+    kelompokkanMenu();
     menuRingkas();
     try {
       const pSaya = api('/api/saya').catch(() => ({ masuk: false })); // tampilan publik tetap jalan

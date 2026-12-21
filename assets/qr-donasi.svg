@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="Tempat kode QR donasi">
+  <rect x="4" y="4" width="232" height="232" rx="12" fill="#ffffff" stroke="#9aa5a0" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="120" y="112" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="16" fill="#5b6661">Kode QR donasi</text>
+  <text x="120" y="136" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" fill="#5b6661">belum dipasang</text>
+</svg>

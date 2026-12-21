@@ -55,6 +55,8 @@ const PERAN_HALAMAN = {
   'kelola-kegiatan.html': 'pemilik',
   'kelola-produk.html': 'pemilik',
   'kelola-mitra.html': 'pemilik',
+  'kelola-donasi.html': 'pemilik',
+  'kelola-pendukung.html': 'pemilik',
   'edit-tentang.html': 'pemilik',
   'beranda-pengguna.html': 'pengguna',
 };

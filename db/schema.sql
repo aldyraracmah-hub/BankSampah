@@ -264,3 +264,32 @@ CREATE TABLE IF NOT EXISTS berkas_gambar (
   data        bytea NOT NULL,
   dibuat_pada timestamptz NOT NULL DEFAULT now()
 );
+
+-- ── Program donasi (dikelola pemilik) ───────────────────────────────────
+-- Berbeda dari tabel `kegiatan`. target NULL = program tanpa target (ditampilkan ∞). `terkumpul` dicatat manual oleh
+-- pemilik (situs tidak memproses pembayaran). pilihan = tampil di bagian "Program Pilihan"; aktif = tampil di publik.
+CREATE TABLE IF NOT EXISTS donasi_program (
+  id          bigserial PRIMARY KEY,
+  nama        text NOT NULL,
+  deskripsi   text,
+  foto        text,
+  target      bigint CHECK (target > 0),
+  terkumpul   bigint NOT NULL DEFAULT 0 CHECK (terkumpul >= 0),
+  pilihan     boolean NOT NULL DEFAULT false,
+  aktif       boolean NOT NULL DEFAULT true,
+  dibuat_pada timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS donasi_program_dibuat_idx ON donasi_program (dibuat_pada DESC);
+
+-- ── Mitra & pendukung: logo yang tampil di beranda (dikelola pemilik) ──────────────────────
+-- Terpisah dari tabel `mitra` (permohonan kerja sama). foto = logo (opsional; tanpa logo, nama yang ditampilkan).
+CREATE TABLE IF NOT EXISTS pendukung (
+  id          bigserial PRIMARY KEY,
+  nama        text NOT NULL,
+  kategori    text NOT NULL CHECK (kategori IN ('pemerintah', 'perusahaan', 'lembaga', 'pendidikan', 'media')),
+  foto        text,
+  urutan      integer NOT NULL DEFAULT 0,
+  aktif       boolean NOT NULL DEFAULT true,
+  dibuat_pada timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS pendukung_urut_idx ON pendukung (kategori, urutan, id);
