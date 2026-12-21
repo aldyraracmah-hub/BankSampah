@@ -109,7 +109,6 @@
     { judul: 'Tentang', isi: ['tentang-kami.html', 'kegiatan.html', 'capaian.html'] },
     { judul: 'Layanan', isi: ['harga-sampah.html', 'penjualan.html', 'kerja-sama.html'] },
     { judul: 'Belajar', isi: ['tips-pengolahan.html', 'pelatihan-edukasi.html'] },
-    { href: 'donasi.html', kelas: 'nav-donasi' },
   ];
 
   function kelompokkanMenu() {
